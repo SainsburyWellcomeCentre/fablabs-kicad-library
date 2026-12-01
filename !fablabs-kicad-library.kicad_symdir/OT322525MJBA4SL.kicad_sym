@@ -132,7 +132,7 @@
 				(start 2.54 -2.54)
 				(end 15.24 -12.7)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type solid)
 				)
 				(fill

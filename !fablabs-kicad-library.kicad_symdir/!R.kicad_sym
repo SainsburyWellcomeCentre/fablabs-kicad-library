@@ -112,7 +112,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" "Resistors/Chip Resistor - Surface Mount"
+		(property "JLCPCB Category" "Resistors / Chip Resistor - Surface Mount"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

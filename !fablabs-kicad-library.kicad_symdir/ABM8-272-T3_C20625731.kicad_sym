@@ -186,11 +186,11 @@
 				(start 1.778 -4.064)
 				(end 3.302 -1.016)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
-					(type none)
+					(type background)
 				)
 			)
 			(polyline

@@ -125,7 +125,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "light emitting diode emit D "
+		(property "ki_keywords" "light emitting diode emit D"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

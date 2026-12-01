@@ -23,8 +23,8 @@
 		(uuid "28f45d1d-63c4-4511-b4e3-68fb440ecc40")
 		(effects
 			(font
-				(size 0.1 0.1)
-				(thickness 0.015)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify top)
 		)
@@ -58,7 +58,7 @@
 		(start 7.9 0)
 		(end 7.9 0)
 		(stroke
-			(width 0.1)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -68,7 +68,7 @@
 		(start 8 0)
 		(end 8 0)
 		(stroke
-			(width 0.1)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -78,7 +78,7 @@
 		(start -7.6 -2.1)
 		(end 7.6 12.7)
 		(stroke
-			(width 0.1)
+			(width 0.12)
 			(type default)
 		)
 		(fill no)
@@ -90,7 +90,7 @@
 		(mid 7.95 -0.05)
 		(end 8 0)
 		(stroke
-			(width 0.1)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -101,7 +101,7 @@
 		(mid 7.95 0.05)
 		(end 7.9 0)
 		(stroke
-			(width 0.1)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -224,8 +224,8 @@
 		(uuid "cdf09add-5264-4810-9a9d-6874d6f0d3af")
 		(effects
 			(font
-				(size 0.1 0.1)
-				(thickness 0.015)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify bottom)
 		)

@@ -21,8 +21,8 @@
 		(uuid "8ce1eeda-12ae-4dfb-905c-4387cb79f565")
 		(effects
 			(font
-				(size 0.1 0.1)
-				(thickness 0.015)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify top)
 		)
@@ -56,7 +56,7 @@
 		(start -4.06 3.09)
 		(end 4.06 3.09)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -66,7 +66,7 @@
 		(start -4.06 5.63)
 		(end -4.06 3.09)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -76,7 +76,7 @@
 		(start -3.97 5.63)
 		(end -4.06 5.63)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -86,7 +86,7 @@
 		(start -3.15 5.63)
 		(end -3.15 11.38)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -96,7 +96,7 @@
 		(start -3.15 11.38)
 		(end -2.89 11.63)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -106,7 +106,7 @@
 		(start -2.89 11.63)
 		(end -2.31 11.63)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -116,7 +116,7 @@
 		(start -2.03 5.63)
 		(end -2.03 11.35)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -126,7 +126,7 @@
 		(start -2.03 11.35)
 		(end -2.31 11.63)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -136,7 +136,7 @@
 		(start -0.49 5.63)
 		(end -0.49 11.38)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -146,7 +146,7 @@
 		(start -0.49 11.38)
 		(end -0.24 11.63)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -156,7 +156,7 @@
 		(start -0.24 11.63)
 		(end 0.35 11.63)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -166,7 +166,7 @@
 		(start 0.63 5.63)
 		(end 0.63 11.35)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -176,7 +176,7 @@
 		(start 0.63 11.35)
 		(end 0.35 11.63)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -186,7 +186,7 @@
 		(start 1.95 5.64)
 		(end 1.95 11.39)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -196,7 +196,7 @@
 		(start 1.95 11.39)
 		(end 2.2 11.64)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -206,7 +206,7 @@
 		(start 2.2 11.64)
 		(end 2.79 11.64)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -216,7 +216,7 @@
 		(start 3.07 5.64)
 		(end 3.07 11.36)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -226,7 +226,7 @@
 		(start 3.07 11.36)
 		(end 2.79 11.64)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -236,7 +236,7 @@
 		(start 4.06 3.09)
 		(end 4.06 5.63)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -246,7 +246,7 @@
 		(start 4.06 5.63)
 		(end -3.97 5.63)
 		(stroke
-			(width 0.25)
+			(width 0.12)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -267,7 +267,7 @@
 		(center -4.19 11.77)
 		(end -4.16 11.77)
 		(stroke
-			(width 0.06)
+			(width 0.1)
 			(type solid)
 		)
 		(fill no)
@@ -278,7 +278,7 @@
 		(center -2.54 -1.27)
 		(end -2.32 -1.27)
 		(stroke
-			(width 0.45)
+			(width 0.1)
 			(type solid)
 		)
 		(fill no)
@@ -289,7 +289,7 @@
 		(center -2.54 1.27)
 		(end -2.32 1.27)
 		(stroke
-			(width 0.45)
+			(width 0.1)
 			(type solid)
 		)
 		(fill no)
@@ -300,7 +300,7 @@
 		(center 0 -1.27)
 		(end 0.22 -1.27)
 		(stroke
-			(width 0.45)
+			(width 0.1)
 			(type solid)
 		)
 		(fill no)
@@ -311,7 +311,7 @@
 		(center 0 1.27)
 		(end 0.22 1.27)
 		(stroke
-			(width 0.45)
+			(width 0.1)
 			(type solid)
 		)
 		(fill no)
@@ -322,7 +322,7 @@
 		(center 2.54 -1.27)
 		(end 2.76 -1.27)
 		(stroke
-			(width 0.45)
+			(width 0.1)
 			(type solid)
 		)
 		(fill no)
@@ -333,7 +333,7 @@
 		(center 2.54 1.27)
 		(end 2.76 1.27)
 		(stroke
-			(width 0.45)
+			(width 0.1)
 			(type solid)
 		)
 		(fill no)
@@ -346,8 +346,8 @@
 		(uuid "f8d90c49-9a5b-44a1-869e-07b65b5176e0")
 		(effects
 			(font
-				(size 0.1 0.1)
-				(thickness 0.015)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify bottom)
 		)

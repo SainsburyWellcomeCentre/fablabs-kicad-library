@@ -20,8 +20,8 @@
 		(uuid "0f4d8054-1f58-4723-9478-e87ed4bf0e4d")
 		(effects
 			(font
-				(size 0.1 0.1)
-				(thickness 0.015)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify top)
 		)
@@ -55,7 +55,7 @@
 		(start -2.6 -2.1)
 		(end -2.6 2.1)
 		(stroke
-			(width 0.1)
+			(width 0.12)
 			(type default)
 		)
 		(layer "F.SilkS")
@@ -65,7 +65,7 @@
 		(start -2.6 -2.1)
 		(end -2.4 -2.1)
 		(stroke
-			(width 0.1)
+			(width 0.12)
 			(type default)
 		)
 		(layer "F.SilkS")
@@ -75,7 +75,7 @@
 		(start -2.6 2.1)
 		(end -2.4 2.1)
 		(stroke
-			(width 0.1)
+			(width 0.12)
 			(type default)
 		)
 		(layer "F.SilkS")
@@ -85,7 +85,7 @@
 		(start 2.6 -2.1)
 		(end 2.4 -2.1)
 		(stroke
-			(width 0.1)
+			(width 0.12)
 			(type default)
 		)
 		(layer "F.SilkS")
@@ -95,7 +95,7 @@
 		(start 2.6 -2.1)
 		(end 2.6 2.1)
 		(stroke
-			(width 0.1)
+			(width 0.12)
 			(type default)
 		)
 		(layer "F.SilkS")
@@ -105,7 +105,7 @@
 		(start 2.6 2.1)
 		(end 2.4 2.1)
 		(stroke
-			(width 0.1)
+			(width 0.12)
 			(type default)
 		)
 		(layer "F.SilkS")
@@ -163,8 +163,8 @@
 		(uuid "149319cf-1f68-498c-a408-0e7dc2d91919")
 		(effects
 			(font
-				(size 0.1 0.1)
-				(thickness 0.015)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify bottom)
 		)
@@ -226,7 +226,7 @@
 		(uuid "d996d964-e3dd-47f1-892b-510b08f12add")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/SO-8_L4.9-W3.9-H1.5-LS5.9-P1.27.wrl"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/SO-8_L4.9-W3.9-H1.5-LS5.9-P1.27.step"
 		(offset
 			(xyz 0 0 0)
 		)

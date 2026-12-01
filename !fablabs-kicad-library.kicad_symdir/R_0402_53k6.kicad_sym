@@ -58,6 +58,17 @@
 				)
 			)
 		)
+		(property "Part Version" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Manufacturer" "UNI-ROYAL(Uniroyal Elec)"
 			(at 3.81 -5.334 0)
 			(show_name no)
@@ -91,7 +102,7 @@
 				)
 			)
 		)
-		(property "Part Version" ""
+		(property "JLCPCB Category" ""
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102,7 +113,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" ""
+		(property "JLCPCB PCBA Type" ""
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

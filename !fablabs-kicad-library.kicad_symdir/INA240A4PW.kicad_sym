@@ -102,7 +102,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" "Amplifiers/Comparators / Current Sense Amplifiers"
+		(property "JLCPCB Category" "Amplifiers / Comparators / Current Sense Amplifiers"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -22,8 +22,8 @@
 		(uuid "db30384e-8a70-4b39-ad61-7847ad66ed37")
 		(effects
 			(font
-				(size 0.1 0.1)
-				(thickness 0.015)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify top)
 		)
@@ -97,7 +97,7 @@
 		(start -2 -2.3)
 		(end -2 2.2)
 		(stroke
-			(width 0.1)
+			(width 0.12)
 			(type default)
 		)
 		(layer "F.SilkS")
@@ -227,7 +227,7 @@
 		(start -3.4 -2.2)
 		(end 3.4 2.1)
 		(stroke
-			(width 0.01)
+			(width 0.1)
 			(type default)
 		)
 		(fill no)
@@ -240,8 +240,8 @@
 		(uuid "c83f272e-78fe-4f6e-b93d-7fb8ad581c11")
 		(effects
 			(font
-				(size 0.1 0.1)
-				(thickness 0.015)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify bottom)
 		)

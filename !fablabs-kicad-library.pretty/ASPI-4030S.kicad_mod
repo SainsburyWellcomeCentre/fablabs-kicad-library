@@ -23,8 +23,8 @@
 		(uuid "0372e60e-c028-420a-a448-9f8503728e86")
 		(effects
 			(font
-				(size 0.1 0.1)
-				(thickness 0.015)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify bottom)
 		)
@@ -60,7 +60,7 @@
 		(start -0.868752 2.222167)
 		(end 0.931248 2.222167)
 		(stroke
-			(width 0.1)
+			(width 0.12)
 			(type default)
 		)
 		(layer "F.SilkS")
@@ -70,7 +70,7 @@
 		(start -0.85 -2.2)
 		(end 0.85 -2.2)
 		(stroke
-			(width 0.1)
+			(width 0.12)
 			(type default)
 		)
 		(layer "F.SilkS")
@@ -106,8 +106,8 @@
 		(uuid "b9269369-8b23-4b96-9c16-c9a626be8589")
 		(effects
 			(font
-				(size 0.1 0.1)
-				(thickness 0.015)
+				(size 1 1)
+				(thickness 0.15)
 			)
 			(justify top)
 		)

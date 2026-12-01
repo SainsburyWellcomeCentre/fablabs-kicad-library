@@ -80,7 +80,7 @@
 				)
 			)
 		)
-		(property "MFR.Part #" " CL10A475KO8NNNC"
+		(property "MFR.Part #" "CL10A475KO8NNNC"
 			(at 0.254 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102,7 +102,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" "Capacitors / Multilayer Ceramic Capacitors MLCC - SMD/SMT"
+		(property "JLCPCB Category" "Capacitors / Multilayer Ceramic Capacitors MLCC - SMD / SMT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
