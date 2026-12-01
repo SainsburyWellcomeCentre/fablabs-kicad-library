@@ -156,6 +156,18 @@ class TestFix(unittest.TestCase):
             left = [i for i in rules.run(Library(Path(tmp))) if i.rule in mechanical]
             self.assertEqual(left, [])
 
+    def test_field_order_leaves_ki_locked_where_kicad_puts_it(self):
+        """KiCad saves ki_locked before ki_keywords; fix must not move it (or fix/canonicalize would fight)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            lib = copy_library(Path(tmp))
+            s = next(s for s in lib.symbols.values() if s.extends == "!R")
+            kw = s.field_node("ki_keywords")
+            idx = next(i for i, it in enumerate(s.node.items) if it is kw)
+            s.node.insert(idx, fixes._new_property("ki_locked", ""), depth=1)
+            names = [f.name for f in s.fields]
+            self.assertEqual(fixes.fix_field_order(lib, s), [])
+            self.assertEqual([f.name for f in s.fields], names)
+
     def test_dry_run_writes_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
             plant_defects(copy_library(Path(tmp)))

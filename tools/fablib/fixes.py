@@ -157,11 +157,13 @@ def fix_missing_fields(lib: Library, s: Symbol) -> list[str]:
 @fixer("sym-field-order", "symbol")
 def fix_field_order(lib: Library, s: Symbol) -> list[str]:
     order = {n: i for i, n in enumerate(lib.cfg["symbol"]["fields"]["order"])}
-    slots = [i for i, it in enumerate(s.node.items) if isinstance(it, SList) and it.head == "property"]
+    # Only the standard fields are sorted, within the slots they already occupy. Other fields
+    # (ki_locked, ...) stay where they are: KiCad puts ki_locked before ki_keywords when it saves,
+    # and moving it would make `fix` and `canonicalize` undo each other forever.
+    slots = [i for i, it in enumerate(s.node.items)
+             if isinstance(it, SList) and it.head == "property" and it.value(0) in order]
     props = [s.node.items[i] for i in slots]
-    # unknown fields keep their relative order, after the known ones
-    ranked = sorted(enumerate(props), key=lambda ip: (order.get(ip[1].value(0), len(order)), ip[0]))
-    new = [p for _, p in ranked]
+    new = sorted(props, key=lambda p: order[p.value(0)])
     if [id(p) for p in new] == [id(p) for p in props]:
         return []
     # all properties share the same indentation, so swapping nodes keeps formatting
