@@ -25,7 +25,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:CP_Elec_4x4.5"
+		(property "Footprint" "!fablabs-kicad-library:CP_Elec_4x4.5"
 			(at 0.9652 -3.81 0)
 			(show_name no)
 			(do_not_autoplace no)

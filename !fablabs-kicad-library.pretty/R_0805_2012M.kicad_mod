@@ -153,7 +153,7 @@
 		(uuid "1706af2a-47a8-411a-8fb2-e36cf0471309")
 	)
 	(embedded_fonts no)
-	(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/R_0805_2012M.step"
 		(offset
 			(xyz 0 0 0)
 		)

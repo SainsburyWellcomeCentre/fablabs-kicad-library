@@ -369,7 +369,7 @@
 		(uuid "f9818ec1-51e2-4bf4-98f2-288545c0213c")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/CONN-TH_KF3.81-WI-8P.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/CONN-TH_8P-P3.81_WJ15EDGRC-3.81-8P.step"
 		(offset
 			(xyz -13.325 0 0)
 		)

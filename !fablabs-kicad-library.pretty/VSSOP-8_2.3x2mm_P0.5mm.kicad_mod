@@ -288,7 +288,7 @@
 		(uuid "3b33d5b3-5458-4488-ae8d-b4b1fda4312d")
 	)
 	(embedded_fonts no)
-	(model "${KICAD9_3DMODEL_DIR}/Package_SO.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/VSSOP-8_2.3x2mm_P0.5mm.step"
 		(offset
 			(xyz 0 0 0)
 		)

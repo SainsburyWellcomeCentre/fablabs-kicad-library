@@ -124,7 +124,7 @@
 		(uuid "657c294e-29b2-407e-8d02-92dfc486a85a")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/IND-SMD_L2.5-W2.0-VLS252012CX-150M.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/YNR2512-100M.step"
 		(offset
 			(xyz 0.0001 -0.0001 0.95)
 		)

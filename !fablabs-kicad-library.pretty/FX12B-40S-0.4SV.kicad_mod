@@ -510,7 +510,7 @@
 		(uuid "c2a9ebee-54c0-43e0-9f87-07f4baff5627")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/FX12B-40S-0.4SV.stp"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/FX12B-40S-0.4SV.step"
 		(offset
 			(xyz 1.46 0.33 1.45)
 		)

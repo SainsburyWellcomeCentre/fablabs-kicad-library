@@ -28,7 +28,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
+		(property "Footprint" "!fablabs-kicad-library:Crystal_SMD_3225-4Pin_3.2x2.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

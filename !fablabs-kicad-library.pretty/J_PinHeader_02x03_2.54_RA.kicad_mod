@@ -402,7 +402,7 @@
 		(uuid "80ed0968-3eec-4b1a-a0c9-43c0037a0ad6")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/HDR-TH_6P-P2.54-M-WI-2X3P.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/J_PinHeader_02x03_2.54_RA.step"
 		(offset
 			(xyz 0 -4.05 0)
 		)

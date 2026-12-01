@@ -28,7 +28,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_SON:WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm"
+		(property "Footprint" "!fablabs-kicad-library:WSON-8-1EP_2x2mm_P0.5mm_EP0.9x1.6mm"
 			(at 0 -21.59 0)
 			(show_name no)
 			(do_not_autoplace no)

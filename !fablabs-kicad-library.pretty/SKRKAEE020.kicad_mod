@@ -252,7 +252,7 @@
 		(uuid "28122ee7-bfe8-4b05-9dd9-7a569aa7648c")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/SW-SMD_L3.9-W2.9-H2.0-LS4.8.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/SKRKAEE020.step"
 		(offset
 			(xyz 0 -0 -0)
 		)

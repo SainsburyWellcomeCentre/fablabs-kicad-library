@@ -25,7 +25,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+		(property "Footprint" "!fablabs-kicad-library:R_1206_3216M"
 			(at -1.778 0 90)
 			(show_name no)
 			(do_not_autoplace no)

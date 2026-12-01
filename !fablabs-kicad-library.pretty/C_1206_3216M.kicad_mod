@@ -182,7 +182,7 @@
 		(uuid "2aefb1a4-a504-4f77-851a-ea97f2edbb3d")
 	)
 	(embedded_fonts no)
-	(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_1206_3216Metric.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/C_1206_3216M.step"
 		(offset
 			(xyz 0 0 0)
 		)

@@ -212,7 +212,7 @@
 		(uuid "a2e52fbb-37ed-4c27-83bd-f6126cf8e131")
 	)
 	(embedded_fonts no)
-	(model "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x02_P2.54mm_Vertical.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/J_PinHeader_01x02_2.54_V.step"
 		(offset
 			(xyz 0 0 0)
 		)

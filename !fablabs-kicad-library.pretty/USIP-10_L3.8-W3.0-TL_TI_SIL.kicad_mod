@@ -197,7 +197,7 @@
 		(uuid "a580ea9c-06ae-4cf1-8810-78274aec840f")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/LMZM23601V3SILR.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/USIP-10_L3.8-W3.0-TL_TI_SIL.step"
 		(offset
 			(xyz 0 0 0)
 		)

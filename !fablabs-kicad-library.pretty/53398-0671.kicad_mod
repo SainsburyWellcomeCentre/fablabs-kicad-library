@@ -627,7 +627,7 @@
 		(uuid "68db44bd-802b-4461-93cd-06097532bb62")
 	)
 	(embedded_fonts no)
-	(model "${KICAD9_3DMODEL_DIR}/Connector_Molex.3dshapes/Molex_PicoBlade_53398-0671_1x06-1MP_P1.25mm_Vertical.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/53398-0671.step"
 		(offset
 			(xyz 0 0 0)
 		)

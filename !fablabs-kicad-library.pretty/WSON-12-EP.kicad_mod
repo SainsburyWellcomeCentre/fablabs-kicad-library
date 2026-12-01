@@ -268,7 +268,7 @@
 		(uuid "3dfce01c-4511-45db-8752-1a347b9356fd")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/WSON-12-EP.stp"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/WSON-12-EP.step"
 		(offset
 			(xyz 0 0 0)
 		)

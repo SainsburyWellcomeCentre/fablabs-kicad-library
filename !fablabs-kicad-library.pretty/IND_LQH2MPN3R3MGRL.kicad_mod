@@ -212,7 +212,7 @@
 		(uuid "e17d0fb0-9713-4c5a-95b2-a2c61a305775")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/LQH2MPN3R3MGRL.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/IND_LQH2MPN3R3MGRL.step"
 		(offset
 			(xyz 0 0 0)
 		)

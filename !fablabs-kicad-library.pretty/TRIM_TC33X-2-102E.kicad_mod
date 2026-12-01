@@ -223,7 +223,7 @@
 		(uuid "da0001ed-e0be-47bc-906c-d3e95a52acdd")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/TC33X-2-102E.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/TRIM_TC33X-2-102E.step"
 		(offset
 			(xyz 0 0 0.1)
 		)

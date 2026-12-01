@@ -58,7 +58,7 @@
 				)
 			)
 		)
-		(property "Description" "Photodiode, {Package}, {Spectral Range}, {Vf}, {If}, {Vr}"
+		(property "Description" "LED, {Package}, {Colour}, {Wavelength}, {Vf}, {If}"
 			(at -0.254 -8.636 0)
 			(show_name no)
 			(do_not_autoplace no)

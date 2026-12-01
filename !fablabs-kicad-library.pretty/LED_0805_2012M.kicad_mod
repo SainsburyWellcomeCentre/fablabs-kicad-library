@@ -202,7 +202,7 @@
 		(uuid "89117ca9-f194-4c6d-a178-158a479cf654")
 	)
 	(embedded_fonts no)
-	(model "${KICAD9_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0805_2012Metric.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/LED_0805_2012M.step"
 		(offset
 			(xyz 0 0 0)
 		)

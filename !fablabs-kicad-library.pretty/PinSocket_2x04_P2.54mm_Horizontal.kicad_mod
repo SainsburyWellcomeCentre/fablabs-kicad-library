@@ -803,7 +803,7 @@
 		(uuid "a716a388-2e43-49c2-9c6f-2e4689713a82")
 	)
 	(embedded_fonts no)
-	(model "${KICAD9_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_2x04_P2.54mm_Horizontal.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/PinSocket_2x04_P2.54mm_Horizontal.step"
 		(offset
 			(xyz 1.275 3.81 0)
 		)

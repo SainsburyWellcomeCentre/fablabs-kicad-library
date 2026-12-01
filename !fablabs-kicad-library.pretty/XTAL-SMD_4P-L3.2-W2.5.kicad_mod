@@ -133,7 +133,7 @@
 		(uuid "c721fd1f-af27-40a9-8ce2-a3b660d91f26")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/CRYSTAL-SMD_4P-L3.2-W2.5-BL.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/XTAL-SMD_4P-L3.2-W2.5.step"
 		(offset
 			(xyz 0 -0 -0)
 		)

@@ -262,7 +262,7 @@
 		(uuid "c494f909-6393-4c37-95e1-24d7d8e6f929")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/CASE-E_L7.3-W4.3-H4.1.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/CAP-SMD_L7.3-W4.3-FD.step"
 		(offset
 			(xyz -0 -0 2.2)
 		)

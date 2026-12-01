@@ -28,7 +28,7 @@
 				)
 			)
 		)
-		(property "Footprint" "!fablabs-kicad-library:HDR-TH_6P-P2.54-H-M-R2-C3-S2.54"
+		(property "Footprint" "!fablabs-kicad-library:J_PinHeader_02x03_2.54_RA"
 			(at 0 -10.16 0)
 			(show_name no)
 			(do_not_autoplace no)

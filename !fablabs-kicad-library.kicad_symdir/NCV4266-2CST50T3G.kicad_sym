@@ -29,7 +29,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_TO_SOT_SMD:SOT-223"
+		(property "Footprint" "!fablabs-kicad-library:SOT-223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

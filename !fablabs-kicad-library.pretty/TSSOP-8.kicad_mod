@@ -326,7 +326,7 @@
 		(uuid "52516557-54f3-4d1a-b1e5-ddef9dae67de")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/INA240A4PWR.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/TSSOP-8.step"
 		(offset
 			(xyz 0 0 0)
 		)

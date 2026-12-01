@@ -369,7 +369,7 @@
 		(uuid "5489bc42-f2c6-4859-9e0b-55a6de941393")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/TB67H450FNG_EL.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/SOIC127P599X175-9N.step"
 		(offset
 			(xyz 0 0 0)
 		)

@@ -125,7 +125,7 @@
 		(uuid "110d8fbd-d39a-440a-861a-95a311809fc3")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/ASPI-4030S.STEP"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/ASPI-4030S.step"
 		(offset
 			(xyz 0 0 0)
 		)

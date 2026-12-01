@@ -943,7 +943,7 @@
 		(uuid "99f819e3-82b6-42e3-8183-10e64085dd87")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/RP2350A-QFN60.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/QFN-60-1EP_7x7mm.step"
 		(offset
 			(xyz 0 0 0)
 		)
