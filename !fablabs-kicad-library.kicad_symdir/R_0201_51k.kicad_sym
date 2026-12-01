@@ -36,7 +36,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C473471"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47,7 +47,7 @@
 				)
 			)
 		)
-		(property "Description" "Resistor, 0201, 51kΩ, ±1%, ±200ppm/℃, Thick Film Chip"
+		(property "Description" "Resistor, 0201, 51kΩ, ±1%, ±200ppm/℃, Thick Film"
 			(at 0 -2.794 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -113,7 +113,7 @@
 				)
 			)
 		)
-		(property "JLCPCB PCBA Type" ""
+		(property "JLCPCB PCBA Type" "Extended"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

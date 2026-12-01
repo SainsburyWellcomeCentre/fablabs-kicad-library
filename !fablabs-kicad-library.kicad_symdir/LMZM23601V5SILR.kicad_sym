@@ -75,7 +75,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" ""
+		(property "Manufacturer" "TI"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -86,7 +86,7 @@
 				)
 			)
 		)
-		(property "MFR.Part #" ""
+		(property "MFR.Part #" "LMZM23601V5SILR"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108,7 +108,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" ""
+		(property "JLCPCB Category" "Power Modules / DC-DC Power Modules"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -119,7 +119,7 @@
 				)
 			)
 		)
-		(property "JLCPCB PCBA Type" ""
+		(property "JLCPCB PCBA Type" "Extended"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

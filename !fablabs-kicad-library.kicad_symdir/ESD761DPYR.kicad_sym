@@ -102,7 +102,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" "Circuit Protection / ESD and Surge Protection (TVS/ESD)"
+		(property "JLCPCB Category" "Circuit Protection / ESD And Surge Protection (TVS/ESD)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

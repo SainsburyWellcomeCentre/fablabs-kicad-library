@@ -36,7 +36,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/d7b3475bac2cffaa688a754c8721fb04.pdf?productCode=C3829448"
 			(at 3.81 0 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47,7 +47,7 @@
 				)
 			)
 		)
-		(property "Description" "Capacitor, Aluminium Electrolytic, 47uF, 16V"
+		(property "Description" "Capacitor, Aluminium Electrolytic, SMD D4xL6.1mm, 47uF, 16V, ±20%"
 			(at 0 -10.922 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102,7 +102,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" "Capacitors"
+		(property "JLCPCB Category" "Capacitors / Aluminum Electrolytic Capacitors - SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

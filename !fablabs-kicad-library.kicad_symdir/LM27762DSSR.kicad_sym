@@ -110,7 +110,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" ""
+		(property "JLCPCB Category" "Power Management (PMIC) / Charge Pumps"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -121,7 +121,7 @@
 				)
 			)
 		)
-		(property "JLCPCB PCBA Type" ""
+		(property "JLCPCB PCBA Type" "Extended"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

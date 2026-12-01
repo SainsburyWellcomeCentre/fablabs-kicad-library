@@ -48,7 +48,7 @@
 				)
 			)
 		)
-		(property "Description" "Inductor, SMD,4x4mm, 100uH, 260mA"
+		(property "Description" "Inductor, SMD 4x4mm, 100uH, 260mA"
 			(at -3.81 -8.636 0)
 			(show_name no)
 			(do_not_autoplace no)

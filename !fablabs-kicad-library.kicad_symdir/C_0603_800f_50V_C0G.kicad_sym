@@ -36,7 +36,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/4eca2bb4b507f1633db47e922d632b95.pdf?productCode=C519369"
 			(at 3.81 0 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47,7 +47,7 @@
 				)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, 0603, 800fF, 50V, NP0, ±100fF"
+		(property "Description" "Capacitor, MLCC, 0603, 0.8pF, 50V, C0G"
 			(at 0 -10.922 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102,7 +102,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" "Capacitors"
+		(property "JLCPCB Category" "Capacitors / Multilayer Ceramic Capacitors MLCC - SMD / SMT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

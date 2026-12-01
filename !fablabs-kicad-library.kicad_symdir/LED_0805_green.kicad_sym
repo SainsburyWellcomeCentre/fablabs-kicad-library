@@ -48,7 +48,7 @@
 				)
 			)
 		)
-		(property "Description" "LED, 0805, 525nm (Green), 2.6~3.1V, 30mA, Vr = 5V"
+		(property "Description" "LED, 0805, Emerald Green, 525nm, 2.6V~3.1V, 5mA"
 			(at -0.254 -8.636 0)
 			(show_name no)
 			(do_not_autoplace no)

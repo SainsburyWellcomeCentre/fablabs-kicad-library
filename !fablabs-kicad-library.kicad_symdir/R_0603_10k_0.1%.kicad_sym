@@ -36,7 +36,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/46d7760c582640714d605308a25a220a.pdf?productCode=C95204"
 			(at 3.81 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47,7 +47,7 @@
 				)
 			)
 		)
-		(property "Description" "Resistor, 0603, 10kΩ, ±0.1%, ±25ppm/℃, Thin Film Chip"
+		(property "Description" "Resistor, 0603, 10kΩ, ±0.1%, ±25ppm/℃, Thin Film"
 			(at 0 -2.794 0)
 			(show_name no)
 			(do_not_autoplace no)

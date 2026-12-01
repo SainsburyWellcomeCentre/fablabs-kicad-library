@@ -50,7 +50,7 @@
 				)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Pin Header 6 Position 2.54mm Pitch Dual Row Through Hole, Right Angle -40℃~+105℃"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -72,7 +72,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" ""
+		(property "Manufacturer" "XFCN"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -83,7 +83,7 @@
 				)
 			)
 		)
-		(property "MFR.Part #" ""
+		(property "MFR.Part #" "PZ254R-12-6P"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -105,7 +105,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" ""
+		(property "JLCPCB Category" "Connectors / Pin Headers"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -116,7 +116,7 @@
 				)
 			)
 		)
-		(property "JLCPCB PCBA Type" ""
+		(property "JLCPCB PCBA Type" "Extended"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -36,7 +36,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/6dd5f225474e4165bd6fdc2fe5ef29c9.pdf?productCode=C71693"
 			(at 3.81 0 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47,7 +47,7 @@
 				)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, 0402, 220p, 50V, C0G, ±5%"
+		(property "Description" "Capacitor, MLCC, 0402, 220pF, 50V, C0G, ±5%"
 			(at 0 -10.922 0)
 			(show_name no)
 			(do_not_autoplace no)

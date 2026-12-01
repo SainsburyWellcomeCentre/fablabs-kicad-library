@@ -36,7 +36,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/10cc832334e7a891a331c4a2d8737c33.pdf?productCode=C124129"
 			(at 3.81 0 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47,7 +47,7 @@
 				)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, 0805, 47uF, 10V, X5R, ±20%"
+		(property "Description" "Capacitor, 0805, 47uF, 10V, X5R, ±20%"
 			(at 0 -10.922 0)
 			(show_name no)
 			(do_not_autoplace no)

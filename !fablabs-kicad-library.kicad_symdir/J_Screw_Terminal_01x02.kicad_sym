@@ -43,7 +43,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/1dbfe4727d03ca6c1e6767019e1d9b07.pdf?productCode=C709041"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -109,7 +109,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" "Connectors / Coaxial Connectors (RF)"
+		(property "JLCPCB Category" "Connectors / Screw Terminal Blocks"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

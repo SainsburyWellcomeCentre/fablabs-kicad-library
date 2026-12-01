@@ -36,7 +36,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C13585"
 			(at 3.81 0 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47,7 +47,7 @@
 				)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, 1206, 10u, 50V, X5R, ±10%"
+		(property "Description" "Capacitor, MLCC, 1206, 10uF, 50V, X5R, ±10%"
 			(at 0 -10.922 0)
 			(show_name no)
 			(do_not_autoplace no)

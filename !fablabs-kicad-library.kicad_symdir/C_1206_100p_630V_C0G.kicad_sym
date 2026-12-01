@@ -36,7 +36,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/df90929ace69c803accd4946ce6f62ae.pdf?productCode=C17560167"
 			(at 3.81 0 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47,7 +47,7 @@
 				)
 			)
 		)
-		(property "Description" "Capacitor, {Type}, {Package}, {Capacitance}, {Voltage Rating}, {Dielectric}, {±% Range}"
+		(property "Description" "Capacitor, MLCC, 1206, 100pF, 630V, C0G, ±5%"
 			(at 0 -10.922 0)
 			(show_name no)
 			(do_not_autoplace no)

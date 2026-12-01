@@ -36,7 +36,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/3612ebb223e4455eb54f546b5f985273.pdf?productCode=C124640"
 			(at 3.81 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47,7 +47,7 @@
 				)
 			)
 		)
-		(property "Description" "Resistor, Potentiometer,  4.5x4.5mm, 1kΩ}, ±20% Range}, ±100ppm/℃, Thick Film Chip"
+		(property "Description" "Resistor, Potentiometer, SMD 4.5x4.5mm, 1kΩ, ±20%, ±100ppm/℃"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

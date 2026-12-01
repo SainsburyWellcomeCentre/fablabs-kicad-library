@@ -48,7 +48,7 @@
 				)
 			)
 		)
-		(property "Description" "Inductor, SMD 3mmx3mm, 10uH, 2A, Molded"
+		(property "Description" "Inductor, SMD 3x3mm, 10uH, 2A"
 			(at 0 -3.556 0)
 			(show_name no)
 			(do_not_autoplace no)

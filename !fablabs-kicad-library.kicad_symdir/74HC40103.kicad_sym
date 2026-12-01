@@ -105,7 +105,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" "Logic Counters, Dividers"
+		(property "JLCPCB Category" "Logic / Counters, Dividers"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

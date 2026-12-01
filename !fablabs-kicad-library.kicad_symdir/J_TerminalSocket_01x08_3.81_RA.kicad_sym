@@ -43,7 +43,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/eb2359ff37dca93f01d13869650ac25f.pdf?productCode=C14235"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

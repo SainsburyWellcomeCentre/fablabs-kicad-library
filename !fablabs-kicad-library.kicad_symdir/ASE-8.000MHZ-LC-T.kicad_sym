@@ -105,7 +105,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" "Crystals, Oscillators, Resonators Crystal Oscillators"
+		(property "JLCPCB Category" "Crystals, Oscillators, Resonators / Crystal Oscillators"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
