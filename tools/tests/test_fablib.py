@@ -113,18 +113,35 @@ class TestAudit(unittest.TestCase):
             self.assertIn(i.item, names, i)
 
 
+def plant_defects(lib: Library) -> None:
+    """Break a symbol and a footprint in known, fixable ways (independent of the repo's current state)."""
+    sym = next(s for s in lib.symbols.values() if s.extends == "!R")
+    cat = sym.field_node("JLCPCB Category")
+    cat.set_value(1, "Resistors/Chip Resistor - Surface Mount ", string=True)        # spacing + whitespace
+    sym.node.remove(sym.field_node("Part Version"))                                  # missing field
+    first_prop = next(sym.node.lists("property"))
+    sym.node.items.remove(first_prop)                                                # wrong order
+    sym.node.items.insert(len(sym.node.items) - 2, first_prop)
+    sym.save()
+    fp = next(f for f in lib.footprints.values() if any(g.layer == "F.SilkS" for g in f.graphics))
+    for n in fp.node.lists():
+        if n.head == "fp_line" and n.get("layer") == "F.SilkS":
+            n.first("stroke").first("width").set_value(0, 0.3)                       # wrong silk width
+    fp.save()
+
+
 class TestFix(unittest.TestCase):
-    def test_fix_is_idempotent_and_reduces_issues(self):
+    def test_fix_repairs_planted_defects_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as tmp:
-            lib = copy_library(Path(tmp))
+            plant_defects(copy_library(Path(tmp)))
+            lib = Library(Path(tmp))
             before = len(rules.run(lib))
             first = fixes.apply(lib, None, None, write=True)
-            self.assertTrue(first, "expected the current library to need some fixes")
+            self.assertGreaterEqual(len(first), 2, "expected the planted defects to be fixed")
 
             lib2 = Library(Path(tmp))
             self.assertEqual(lib2.load_errors, [])
-            after = len(rules.run(lib2))
-            self.assertLess(after, before)
+            self.assertLess(len(rules.run(lib2)), before)
 
             second = fixes.apply(lib2, None, None, write=False)
             self.assertEqual(second, {}, f"fix is not idempotent: {list(second.items())[:3]}")
@@ -134,16 +151,16 @@ class TestFix(unittest.TestCase):
         mechanical = {"sym-field-missing", "sym-field-order", "sym-field-whitespace", "sym-category-format",
                       "sym-designator", "sym-box-body", "fp-file-name", "fp-line-width", "fp-text-size"}
         with tempfile.TemporaryDirectory() as tmp:
-            lib = copy_library(Path(tmp))
-            fixes.apply(lib, None, None, write=True)
+            plant_defects(copy_library(Path(tmp)))
+            fixes.apply(Library(Path(tmp)), None, None, write=True)
             left = [i for i in rules.run(Library(Path(tmp))) if i.rule in mechanical]
             self.assertEqual(left, [])
 
     def test_dry_run_writes_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
-            lib = copy_library(Path(tmp))
+            plant_defects(copy_library(Path(tmp)))
             snapshot = {p: p.read_bytes() for p in Path(tmp).rglob("*.kicad_*") if p.is_file()}
-            fixes.apply(lib, None, None, write=False)
+            self.assertTrue(fixes.apply(Library(Path(tmp)), None, None, write=False))
             for p, data in snapshot.items():
                 self.assertEqual(p.read_bytes(), data, p.name)
 
