@@ -1,0 +1,119 @@
+# FabLabs KiCad library rules
+#
+# Machine-readable half of docs/part_entry_standards.md. tools/fablib reads this
+# file, so changing a value here changes what `audit` checks. Keep the two in step.
+#
+# Severities: "error" = broken or missing data that will bite at order/assembly time
+#             "warn"  = style/consistency problem
+#             "info"  = housekeeping
+
+[library]
+name = "!fablabs-kicad-library"             # library nickname used in Footprint fields
+path_var = "FABLABS_KICAD_LIBRARY"          # KiCad path variable pointing at the repo root
+symbol_dir = "!fablabs-kicad-library.kicad_symdir"
+footprint_dir = "!fablabs-kicad-library.pretty"
+model_dir = "!fablabs-kicad-library.3dshapes"
+block_dir = "!fablabs-kicad-library.kicad_blocks"
+
+[kicad]
+# Everyone is on KiCad 10: every file must be saved in the KiCad 10 format.
+symbol_version = 20251024
+footprint_version = 20260206
+generator_version = "10.0"
+
+[names]
+# Allowed characters in symbol and footprint names (no spaces, commas, brackets or slashes).
+allowed = '^[A-Za-z0-9_.%+!\-]+$'
+# Symbols whose name is a description rather than an MPN.
+descriptive_prefixes = ["R_", "C_", "L_", "FB_", "LED_", "J_"]
+
+# Naming pattern for parts derived from each generic base symbol.
+[names.derived]
+"!R" = '^R_\d{4}_\d+(\.\d+)?[RkMm]\d*(_\d+(\.\d+)?%)?$'
+"!C" = '^C_\d{4,5}_\d+[fpnu]\d*_\d+V_(C0G|X5R|X7R|X6S|X7S|X8R)$'
+"!C_polarised" = '^C_(AE|TAN)_(SMD|THT)[\d.]+(x[\d.]+)?_\d+[pnu]\d*_\d+V$'
+"!L" = '^L_(\d{4}|SMD[\d.]+x[\d.]+)_\d+[pnu]\d*_\d+(\.\d+)?m?A$'
+"!FB" = '^FB_\d{4}_\d+[Rk]?\d*_\d+(\.\d+)?m?A$'
+"!LED" = '^LED_\d{4}_[a-z]+$'
+
+[symbol.fields]
+# Exact names and order of every symbol's fields.
+order = [
+  "Reference", "Value", "Footprint", "Datasheet", "Description",
+  "Part Version", "Manufacturer", "MFR.Part #",
+  "JLCPCB Part #", "JLCPCB Category", "JLCPCB PCBA Type",
+  "ki_keywords", "ki_fp_filters",
+]
+# Must be filled in on every orderable symbol (anything that isn't a '!' base or a power symbol).
+required = [
+  "Footprint", "Datasheet", "Description", "Part Version", "Manufacturer",
+  "MFR.Part #", "JLCPCB Part #", "JLCPCB Category", "JLCPCB PCBA Type", "ki_keywords",
+]
+# Must be filled in on '!' base symbols.
+required_base = ["Description", "ki_keywords"]
+# Fields in `order` that may be absent altogether.
+optional = ["ki_fp_filters"]
+# Extra fields that may appear in addition to `order`.
+extra_allowed = ["ki_locked"]
+# Old field name -> canonical name (fix renames these, merging into an existing field if empty).
+renames = { "MFR.Part # " = "MFR.Part #", "LCSC Part" = "JLCPCB Part #" }
+# Fields to delete.
+remove = ["Symbol Version"]
+
+[symbol.values]
+pcba_types = ["Basic", "Preferred", "Extended", "Not stocked"]
+jlc_part = '^C\d+$'
+part_version = '^\d+\.\d+\.\d+$'
+datasheet = '^https?://'
+
+[symbol.designators]
+allowed = [
+  "R", "RV", "C", "L", "FB", "FL", "D", "Q", "U", "J", "Y", "SW",
+  "F", "TP", "H", "K", "T", "BT", "M", "JP", "MK", "LS", "#PWR", "#FLG",
+]
+# Designators that fix rewrites automatically.
+remap = { CN = "J" }
+# Expected designator by JLCPCB Category (first case-insensitive substring match wins).
+by_category = [
+  ["Potentiometers", "RV"],
+  ["Ferrite Beads", "FB"],
+  ["Common Mode", "FL"],
+  ["Crystals", "Y"],
+  ["Resistors", "R"],
+  ["Capacitors", "C"],
+  ["Inductors", "L"],
+  ["Diodes", "D"],
+  ["Transistors", "Q"],
+  ["Connectors", "J"],
+  ["Switches", "SW"],
+  ["Optoelectronics / LED", "D"],
+  ["Photodiodes", "D"],
+]
+
+[symbol.style]
+grid = 1.27                      # pin endpoints must sit on this grid (mm)
+text_size = 1.27                 # all field / pin / graphic text (mm)
+ic_pin_length = 2.54             # pins on box-style symbols (background-filled rectangle body)
+body_stroke = 0.254              # stroke of the body rectangle on box-style symbols
+# Allowed stroke widths for any other graphic. 0 = KiCad default; 0.508 = capacitor plates / emphasis bars.
+graphic_strokes = [0, 0.1524, 0.254, 0.508]
+pin_name_offsets = [0, 0.254, 0.508, 1.016]   # allowed (pin_names (offset ...)) values
+power_symbols = ["+V", "-V", "GND"]
+# Symbols with these designators are "box-style" (rectangle body): the body/pin rules apply to them.
+box_designators = ["U", "J"]
+
+[footprint.style]
+silk_width = 0.12
+fab_width = 0.10
+courtyard_width = 0.05
+reference_size = 1.0             # REF** on F.SilkS: height/width (mm)
+reference_thickness = 0.15
+min_text_height = 0.25           # any text smaller than this is unreadable
+fab_text_max = 1.0               # Fab-layer text is scaled to the body, between min_text_height and this
+allowed_attrs = ["smd", "through_hole"]
+
+[models]
+# Every model must live in this library and be referenced through the path variable.
+prefix = "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/"
+extension = ".step"
+allow_embedded = false

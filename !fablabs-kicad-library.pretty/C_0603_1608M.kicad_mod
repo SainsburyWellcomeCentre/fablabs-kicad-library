@@ -1,14 +1,14 @@
 (footprint "C_0603_1608M"
-	(version 20241229)
+	(version 20260206)
 	(generator "pcbnew")
-	(generator_version "9.0")
+	(generator_version "10.0")
 	(layer "F.Cu")
 	(descr "Capacitor SMD 0603 (1608 Metric), IPC-7351")
 	(tags "capacitor")
 	(property "Reference" "REF**"
 		(at 0 -0.6 0)
 		(layer "F.SilkS")
-		(uuid "d8b50c90-0233-4120-8eb7-fd37553c1dae")
+		(uuid "3759f38b-01c4-4f5b-b478-018a1da5a6a4")
 		(effects
 			(font
 				(size 1 1)
@@ -20,7 +20,7 @@
 	(property "Value" "C_0603_1608M"
 		(at 0 0 0)
 		(layer "F.Fab")
-		(uuid "4e5feb93-e33a-49c0-b9c5-ae5884f54838")
+		(uuid "ac9e733b-06ea-4d63-9c9a-15ad6dd82bc7")
 		(effects
 			(font
 				(size 0.1 0.1)
@@ -34,7 +34,7 @@
 		(unlocked yes)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "6a90d38b-7c8c-43cb-91d8-10c2d2b84580")
+		(uuid "63f169f0-3e78-420a-8cfc-a9e4a14e09d2")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -47,7 +47,7 @@
 		(unlocked yes)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "e5c59a39-f1e6-4e58-b310-530517d201ee")
+		(uuid "f8b6ef4e-97ed-492e-b30b-89effb58d722")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -56,6 +56,7 @@
 		)
 	)
 	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
 	(fp_line
 		(start -0.14058 -0.51)
 		(end 0.14058 -0.51)
@@ -64,7 +65,7 @@
 			(type solid)
 		)
 		(layer "F.SilkS")
-		(uuid "b41d8c72-4918-46ee-8917-8ac27e2b9ac5")
+		(uuid "6fd8df4e-943a-479a-afb2-da0494cfc174")
 	)
 	(fp_line
 		(start -0.14058 0.51)
@@ -74,18 +75,18 @@
 			(type solid)
 		)
 		(layer "F.SilkS")
-		(uuid "8759eb8b-d5d2-4193-bb44-b0d3205730c7")
+		(uuid "f62f8364-062f-41f3-8131-3fe1ee82bc96")
 	)
 	(fp_rect
-		(start -1.35 -0.6)
-		(end 1.35 0.6)
+		(start -1.4 -0.6)
+		(end 1.4 0.6)
 		(stroke
 			(width 0.05)
 			(type default)
 		)
 		(fill no)
 		(layer "F.CrtYd")
-		(uuid "2e89fa7d-88b5-4b25-ae22-a6bc4b8bc9fe")
+		(uuid "3bbe7bd4-ce8f-4b2e-81fb-618ca1ea2a6e")
 	)
 	(fp_line
 		(start -0.8 -0.4)
@@ -95,7 +96,7 @@
 			(type solid)
 		)
 		(layer "F.Fab")
-		(uuid "06122ef5-5764-4a31-a1df-58f084862b1c")
+		(uuid "835205a1-c8c7-43f7-babb-6267d2e87783")
 	)
 	(fp_line
 		(start -0.8 0.4)
@@ -105,7 +106,7 @@
 			(type solid)
 		)
 		(layer "F.Fab")
-		(uuid "864e65e5-cec8-4833-ae53-dec6136866be")
+		(uuid "85f28580-d955-4221-b1b8-841bc23f91be")
 	)
 	(fp_line
 		(start 0.8 -0.4)
@@ -115,7 +116,7 @@
 			(type solid)
 		)
 		(layer "F.Fab")
-		(uuid "1d2a7865-4bae-407b-82ca-a2578f9efb73")
+		(uuid "828e9262-89d1-4384-b085-509900578245")
 	)
 	(fp_line
 		(start 0.8 0.4)
@@ -125,12 +126,12 @@
 			(type solid)
 		)
 		(layer "F.Fab")
-		(uuid "3fe6a869-68b8-4f26-8354-3cc1c9697594")
+		(uuid "6fe1f6a0-386e-42b2-8d6a-3fb6a56299af")
 	)
 	(fp_text user "${REFERENCE}"
 		(at 0 0 0)
 		(layer "F.Fab")
-		(uuid "579d7eba-875c-4a83-94cf-9a0ffb7d4ec6")
+		(uuid "72b33940-72fd-4e5e-8fe6-72c944d2797c")
 		(effects
 			(font
 				(size 0.1 0.1)
@@ -145,14 +146,14 @@
 		(size 0.9 0.95)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(roundrect_rratio 0.25)
-		(uuid "251ae9f1-97b4-42c7-a502-27edca1e9c60")
+		(uuid "6fd91a71-dafe-4509-9764-983f8c957c38")
 	)
 	(pad "2" smd roundrect
 		(at 0.775 0)
 		(size 0.9 0.95)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(roundrect_rratio 0.25)
-		(uuid "b3136c2f-02b9-49e1-a069-45a3c84854a1")
+		(uuid "e3da10f6-7c10-439a-a523-a99cf34af3d6")
 	)
 	(embedded_fonts no)
 	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/C_0603_1608M.step"

@@ -47,7 +47,7 @@
 				)
 			)
 		)
-		(property "Description" "Resistor, 0603, 1kΩ}, ±1%, ±100ppm/℃, Thick Film Chip"
+		(property "Description" "Resistor, 0603, 1kΩ, ±1%, ±100ppm/℃, Thick Film Chip"
 			(at 0 -2.794 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -80,7 +80,7 @@
 				)
 			)
 		)
-		(property "MFR.Part #" "0603WAF2200T5E"
+		(property "MFR.Part #" "0603WAF1001T5E"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91,7 +91,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Part #" "C22962"
+		(property "JLCPCB Part #" "C21190"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -7,10 +7,12 @@ The guide is written for Windows users (PowerShell), but the Git and KiCAD steps
 
 ## What you will find in this repo
 
-- `!fablabs-kicad-library.kicad_sym` — symbol library file
-- `!fablabs-kicad-library.pretty` — footprint collection
-- `!fablabs-kicad-library.kicad_blocks` — design blocks library
-- `docs/` — All supporting documentation resources including the images used in this README
+- `!fablabs-kicad-library.kicad_symdir` — symbol library directory (one `.kicad_sym` file per symbol)
+- `!fablabs-kicad-library.pretty` — footprint library directory
+- `!fablabs-kicad-library.3dshapes` — 3D models used by the footprints
+- `!fablabs-kicad-library.kicad_blocks` — design blocks directory
+- `docs/` — supporting documentation, including the [part entry standards](docs/part_entry_standards.md) and the images used in this README
+- `tools/` — library audit/fix tooling (see [Library tools](#library-tools))
 
 If you're new to KiCAD: the symbol library is for schematic symbols, footprints are for PCB land patterns, and design blocks are saved schematic/PCB snippets you can reuse.
 
@@ -69,7 +71,7 @@ Example screenshot: `docs/images/configure-paths.png`.
 
 Open the following dialogs in KiCAD and add the corresponding files from the repository using the folder button:
 
-- Preferences → Manage Symbol Libraries → Add existing library → select `!fablabs-kicad-library.kicad_sym` (`docs/images/select-symbol-library.png`).
+- Preferences → Manage Symbol Libraries → Add existing library → select the `!fablabs-kicad-library.kicad_symdir` folder (`docs/images/select-symbol-library.png`).
 - Preferences → Manage Footprint Libraries → Add existing library → select the `!fablabs-kicad-library.pretty` folder (`docs/images/footprint-library.png`).
 - Preferences → Manage Design Blocks Libraries → Add existing library → select `!fablabs-kicad-library.kicad_blocks` (`docs/images/design-blocks-library.png`).
 
@@ -200,6 +202,26 @@ GitHub Desktop issues:
 - Branch is behind: Use Current Branch → Choose branch to merge → main to update your branch
 - Merge conflicts: Follow the conflict resolution steps above
 
+## Library tools
+
+The `tools/` folder contains `fablib`, a zero-dependency Python 3.11+ tool that checks every part against the [part entry standards](docs/part_entry_standards.md). Run it from the repository root:
+
+```powershell
+python tools/fablib audit                          # every problem, grouped by rule
+python tools/fablib audit --summary                # one line per rule with counts
+python tools/fablib audit --only R_0603_10k        # just your part (globs work: 'R_0603_*')
+python tools/fablib audit --format csv -o audit.csv   # to-do list for Excel
+python tools/fablib fix                            # preview the automatic fixes (dry run)
+python tools/fablib fix --write                    # apply them, then review with `git diff`
+python tools/fablib canonicalize                   # let kicad-cli re-save everything in KiCad 10 format
+python tools/fablib rules                          # list every rule
+python -m unittest discover -s tools/tests         # self-tests for the tool
+```
+
+`fix` only makes mechanical changes (field names/order, empty placeholder fields, category spacing, designator remaps, line widths, text sizes, body stroke/fill, model paths). It never invents part data, so the fields it adds are empty and still show up in `audit` until someone fills them in.
+
+The rule values (field names, line widths, designators, and so on) live in [tools/library_rules.toml](tools/library_rules.toml), so the standard and the checker stay in sync.
+
 ## Images
 
 Screenshots used in this README live in `docs/images/`. If you update screenshots, keep them in that folder and reference them with relative paths (already used throughout this document).
@@ -211,10 +233,3 @@ This repository follows the project's main license. If you are contributing, mak
 ## Help and contact
 
 If you get stuck, open an issue on the GitHub repository or ask a maintainer directly. For workflow or merge-related questions, contact one of the authorized maintainers.
-
----
-
-If you'd like, I can also:
-
-- Add a `CONTRIBUTING.md` with merge/branching guidelines and commit message recommendations.
-- Create a lightweight script that checks library consistency (missing footprint link checks).

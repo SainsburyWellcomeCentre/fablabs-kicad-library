@@ -47,7 +47,7 @@
 				)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, 0603, 10uF, 50V, X5R, ±10%"
+		(property "Description" "Capacitor, MLCC, 0603, 10uF, 10V, X5R, ±10%"
 			(at 0 -10.922 0)
 			(show_name no)
 			(do_not_autoplace no)

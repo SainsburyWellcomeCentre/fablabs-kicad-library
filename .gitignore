@@ -1,1 +1,16 @@
 *.bak
+
+# KiCad per-user / generated files
+*-backups/
+.history/
+fp-info-cache
+*.kicad_prl
+*-bak
+~*.lck
+_autosave-*
+\#auto_saved_files#
+
+# Library tools
+__pycache__/
+*.pyc
+.cache/
