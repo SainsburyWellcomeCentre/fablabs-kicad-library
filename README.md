@@ -164,11 +164,15 @@ If you're unsure, ask in the PR comments or ping a maintainer — it's better to
 
 ## How to add a new component (recommended minimal checklist)
 
-1. Create or verify a footprint in `!fablabs-kicad-library.pretty`.
-2. Add a symbol to `!fablabs-kicad-library.kicad_sym` and link it to the footprint.
-3. (Optional) Create a design block showing the symbol + basic connections.
-4. Test in a sample schematic and PCB (place the footprint, check footprints' 3D models if available and DRC rule compatibility).
-5. Commit small changes with clear messages and push your branch. At the end of the day notify a maintainer that your branch is ready to merge.
+The full rules are in [docs/part_entry_standards.md](docs/part_entry_standards.md) (§9 is the checklist).
+
+1. Resistor or ceramic capacitor? Run `python tools/fablib new-passive R 0603 4k7` (or `C 0402 100n --voltage 16`) and you are done with steps 2–4.
+2. Create or verify a footprint in `!fablabs-kicad-library.pretty` (or link a KiCad stock footprint and run `python tools/fablib vendor-stock --write`).
+3. Add the symbol to the `!fablabs-kicad-library.kicad_symdir` library (derive it from a `!` base where one fits), link the footprint and enter the `JLCPCB Part #`. Then `python tools/fablib jlc-enrich --only <name> --write` fills in the rest.
+4. `python tools/fablib audit --only <name>` must report no errors.
+5. (Optional) Create a design block showing the symbol + basic connections.
+6. Test in a sample schematic and PCB (place the footprint, check its 3D model and DRC).
+7. Commit small changes with clear messages and push your branch. At the end of the day notify a maintainer that your branch is ready to merge.
 
 Merge checklist for maintainers (end-of-day)
 - [ ] Branch is up-to-date with `main` (rebase or merge completed).
@@ -207,18 +211,41 @@ GitHub Desktop issues:
 The `tools/` folder contains `fablib`, a zero-dependency Python 3.11+ tool that checks every part against the [part entry standards](docs/part_entry_standards.md). Run it from the repository root:
 
 ```powershell
+# Checking
 python tools/fablib audit                          # every problem, grouped by rule
 python tools/fablib audit --summary                # one line per rule with counts
 python tools/fablib audit --only R_0603_10k        # just your part (globs work: 'R_0603_*')
 python tools/fablib audit --format csv -o audit.csv   # to-do list for Excel
+python tools/fablib audit --baseline tools/audit_baseline.json   # only problems that are new (what CI runs)
+python tools/fablib rules                          # list every rule
+
+# Fixing
 python tools/fablib fix                            # preview the automatic fixes (dry run)
 python tools/fablib fix --write                    # apply them, then review with `git diff`
 python tools/fablib canonicalize                   # let kicad-cli re-save everything in KiCad 10 format
-python tools/fablib rules                          # list every rule
-python -m unittest discover -s tools/tests         # self-tests for the tool
+
+# Part data
+python tools/fablib new-passive R 0603 4k7         # new resistor/capacitor from a JLCPCB Basic part
+python tools/fablib jlc-enrich                     # fill empty fields from JLCPCB/LCSC, cross-check the rest
+python tools/fablib jlc-enrich --only R_0603_* --overwrite description --write
+python tools/fablib export-csv -o parts.csv        # every symbol's fields in a spreadsheet ...
+python tools/fablib import-csv parts.csv           # ... and back again (dry run, then --write)
+
+# Renaming and footprints
+python tools/fablib rename footprint OLD NEW       # rename + update every symbol/design block (dry run)
+python tools/fablib rename auto                    # every rename the standard asks for
+python tools/fablib vendor-stock                   # copy linked KiCad stock footprints/3D models into the library
+
+python -m unittest discover -s tools/tests         # self-tests for the tools
 ```
 
-`fix` only makes mechanical changes (field names/order, empty placeholder fields, category spacing, designator remaps, line widths, text sizes, body stroke/fill, model paths). It never invents part data, so the fields it adds are empty and still show up in `audit` until someone fills them in.
+Every command that changes files is a **dry run unless you add `--write`**, so you can see what it would do first.
+
+- `fix` only makes mechanical changes (field names/order, empty placeholder fields, category spacing, designator remaps, line widths, text sizes, body stroke/fill, model paths). It never invents part data, so the fields it adds are empty and still show up in `audit` until someone fills them in.
+- `jlc-enrich` looks each `JLCPCB Part #` up at JLCPCB/LCSC. It fills **empty** fields, keeps `JLCPCB PCBA Type` in sync with JLC, builds derived Descriptions from the base symbol's `{template}`, and reports anything that disagrees (a wrong MPN, a name that doesn't match the part, a discontinued part). Existing values are only replaced with `--overwrite <field>`. Lookups are cached in `.cache/` for two weeks; `--offline` uses only the cache.
+- `export-csv`/`import-csv` are the quickest way to fill in lots of fields by hand. In Excel, open the CSV with *Data → From Text/CSV* and save it as *CSV UTF-8*, so Excel doesn't turn values into numbers or dates.
+
+The part data comes from two public, unofficial sources: [jlcsearch](https://jlcsearch.tscircuit.com) (JLCPCB categories and Basic/Preferred flags, built from the [jlcparts](https://github.com/yaqwsx/jlcparts) database) and LCSC's product pages (manufacturer, datasheet, parameters). Only part numbers are sent. If either changes its format, `jlc-enrich` reports lookup failures instead of writing bad data.
 
 The rule values (field names, line widths, designators, and so on) live in [tools/library_rules.toml](tools/library_rules.toml), so the standard and the checker stay in sync.
 

@@ -176,7 +176,7 @@ def normalize_category(cat: str) -> str:
         else:
             buf.append(ch)
     parts.append("".join(buf))
-    parts = [re.sub(r"\s+", " ", p).strip() for p in parts]
+    parts = [re.sub(r"\s+\)", ")", re.sub(r"\(\s+", "(", re.sub(r"\s+", " ", p))).strip() for p in parts]
     return " / ".join(p for p in parts if p)
 
 

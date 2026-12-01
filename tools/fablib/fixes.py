@@ -44,6 +44,18 @@ def _new_property(name: str, value: str) -> SList:
                   ["do_not_autoplace", "no"], ["hide", "yes"], ["effects", ["font", ["size", 1.27, 1.27]]]])
 
 
+def set_field(lib: Library, s: Symbol, name: str, value: str) -> None:
+    """Set a symbol field, adding it (hidden, in the standard position) if it is missing."""
+    node = s.field_node(name)
+    if node is not None:
+        node.set_value(1, value, string=True)
+        return
+    props = list(s.node.lists("property"))
+    idx = next(i for i, it in enumerate(s.node.items) if it is props[-1]) + 1 if props else len(s.node.items)
+    s.node.insert(idx, _new_property(name, value), depth=1)
+    fix_field_order(lib, s)
+
+
 # =========================================================================== symbols
 
 @fixer("sym-field-unknown", "symbol")

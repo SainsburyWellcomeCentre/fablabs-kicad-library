@@ -49,7 +49,7 @@ The library is **self-contained**: symbols only use footprints from this library
 - **Allowed characters:** `A–Z a–z 0–9 _ . % + - !`. If an MPN contains spaces, commas, brackets or slashes, replace them with `_` in the *name*. The exact MPN goes in the `MFR.Part #` field (e.g. `TB67H450FNG,EL` → name `TB67H450FNG_EL`).
 - Packaging suffixes may be dropped from the name (`1N4148WS` for `1N4148WS-7-F`), but `MFR.Part #` must be the full orderable number.
 - Footprints: chip passives use `<type>_<imperial>_<metric>M` (`R_0603_1608M`). Generic IC packages use KiCad-library style names (`SOIC-8_3.9x4.9mm_P1.27mm`, `QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm`). Part-specific footprints (connectors, modules) use the MPN. Do not keep EasyEDA-style names such as `SO-8_L4.9-W3.9-P1.27-LS5.9-BL`.
-- Renaming a symbol or footprint breaks the link from existing boards, so get the name right first time.
+- Renaming a symbol or footprint breaks the link from existing boards, so get the name right first time. If you must, use `python tools/fablib rename symbol|footprint|model OLD NEW --write`: it renames the file and updates every reference in the library and the design blocks. Projects that already use the part then need *Update Symbols/Footprints from Library* (or *Change Symbols* for a renamed symbol).
 
 ## 3. Symbol fields
 
@@ -155,9 +155,19 @@ The origin and rotation matter because JLC's CPL (pick-and-place) file uses them
 
 ## 9. Checklist for a new part
 
-1. Footprint exists in `!fablabs-kicad-library.pretty` and meets §6; the 3D model meets §7.
+**Resistors and ceramic capacitors** are generated, not drawn. Pick the package and value; the tool chooses a JLCPCB Basic part where one exists and fills every field:
+
+```powershell
+python tools/fablib new-passive R 0603 4k7                         # 1 % unless --tolerance
+python tools/fablib new-passive C 0402 100n --voltage 16 --dielectric X7R
+python tools/fablib new-passive C1525                              # any R/C/L/FB/LED by JLCPCB number
+```
+
+**Everything else:**
+
+1. Footprint exists in `!fablabs-kicad-library.pretty` and meets §6; the 3D model meets §7. If KiCad's stock library has it, link the stock footprint and run `python tools/fablib vendor-stock --write` to copy it (and its 3D model) in.
 2. Symbol derived from the right base (or drawn to §4), named per §2.
-3. All fields in §3 filled in, in order, with no `{…}` left in the Description.
+3. Enter the `JLCPCB Part #` (or `MFR.Part #`), then let `python tools/fablib jlc-enrich --only <name> --write` fill in the manufacturer, MPN, datasheet, category, PCBA type and the templated Description. Check what it wrote.
 4. `python tools/fablib audit --only <name>` reports no errors.
 5. Place it in a scratch schematic, update the PCB, and check the footprint and 3D model.
 6. Commit on a branch and open a pull request.

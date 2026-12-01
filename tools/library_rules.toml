@@ -30,8 +30,8 @@ descriptive_prefixes = ["R_", "C_", "L_", "FB_", "LED_", "J_"]
 # Naming pattern for parts derived from each generic base symbol.
 [names.derived]
 "!R" = '^R_\d{4}_\d+(\.\d+)?[RkMm]\d*(_\d+(\.\d+)?%)?$'
-"!C" = '^C_\d{4,5}_\d+[fpnu]\d*_\d+V_(C0G|X5R|X7R|X6S|X7S|X8R)$'
-"!C_polarised" = '^C_(AE|TAN)_(SMD|THT)[\d.]+(x[\d.]+)?_\d+[pnu]\d*_\d+V$'
+"!C" = '^C_\d{4,5}_\d+[fpnu]\d*_\d+V\d*_(C0G|X5R|X7R|X6S|X7S|X8R)$'
+"!C_polarised" = '^C_(AE|TAN)_(SMD|THT)[\d.]+(x[\d.]+)?_\d+[pnu]\d*_\d+V\d*$'
 "!L" = '^L_(\d{4}|SMD[\d.]+x[\d.]+)_\d+[pnu]\d*_\d+(\.\d+)?m?A$'
 "!FB" = '^FB_\d{4}_\d+[Rk]?\d*_\d+(\.\d+)?m?A$'
 "!LED" = '^LED_\d{4}_[a-z]+$'

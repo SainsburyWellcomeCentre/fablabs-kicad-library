@@ -101,9 +101,43 @@ def _render_md(issues: list[Issue], lib: Library) -> str:
 
 # --------------------------------------------------------------------------- commands
 
+def _load_baseline(path: Path) -> set[tuple[str, str]]:
+    import json
+
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {(rule, item) for rule, items in data.get("issues", {}).items() for item in items}
+
+
+def _write_baseline(path: Path, issues: list[Issue]) -> None:
+    import json
+
+    by_rule: dict[str, set[str]] = defaultdict(set)
+    for i in issues:
+        by_rule[i.rule].add(i.item)
+    data = {
+        "comment": "Known audit issues. `audit --baseline` only fails on issues not listed here. "
+                   "Regenerate with `python tools/fablib audit --write-baseline tools/audit_baseline.json` "
+                   "after fixing things, so the list only ever shrinks.",
+        "issues": {r: sorted(v, key=str.lower) for r, v in sorted(by_rule.items())},
+    }
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+
 def cmd_audit(args) -> int:
     lib = Library(args.root, args.config)
     issues = _filter(run(lib), args)
+    if args.write_baseline:
+        _write_baseline(Path(args.write_baseline), issues)
+        print(f"wrote {len(issues)} known issues to {args.write_baseline}")
+        return 0
+    if args.baseline:
+        known = _load_baseline(Path(args.baseline))
+        current = {(i.rule, i.item) for i in issues}
+        fixed = len(known - current)
+        old = len(issues)
+        issues = [i for i in issues if (i.rule, i.item) not in known]
+        print(f"baseline: {old - len(issues)} known issues hidden, {len(issues)} new"
+              + (f"; {fixed} baseline entries are fixed - refresh the baseline with --write-baseline" if fixed else ""))
     if args.format == "csv":
         text = _render_csv(issues)
     elif args.format == "md":
@@ -188,6 +222,213 @@ def cmd_rules(args) -> int:
     return 0
 
 
+def _print_changes(lib: Library, results: dict, write: bool, what: str = "changes") -> None:
+    n = 0
+    for path, changes in sorted(results.items(), key=lambda kv: str(kv[0]).lower()):
+        print(lib.rel(Path(path)))
+        for c in changes:
+            print(f"    {c}")
+        n += len(changes)
+    print(f"\n{'Applied' if write else 'Would apply'} {n} {what} to {len(results)} files.")
+    if not write and results:
+        print("Dry run - nothing written. Re-run with --write to apply, then review with `git diff`.")
+
+
+def _only(args):
+    return (lambda name: _match_item(name, args.only)) if args.only else None
+
+
+# --------------------------------------------------------------------------- spreadsheet
+
+def cmd_export_csv(args) -> int:
+    from .csvio import export_csv
+
+    lib = Library(args.root, args.config)
+    n = export_csv(lib, Path(args.output), _only(args), run(lib))
+    print(f"wrote {n} symbols to {args.output}")
+    print("Edit it in Excel (keep it as CSV UTF-8), then: python tools/fablib import-csv "
+          f"{args.output}   (dry run, then --write)")
+    return 0
+
+
+def cmd_import_csv(args) -> int:
+    from .csvio import import_csv
+
+    lib = Library(args.root, args.config)
+    results, problems = import_csv(lib, Path(args.file), args.write)
+    for p in problems:
+        print(f"note: {p}")
+    _print_changes(lib, results, args.write, "field changes")
+    return 0
+
+
+# --------------------------------------------------------------------------- JLC
+
+def _client(args):
+    from .jlc import JLC
+
+    return JLC(args.root / ".cache" / "jlc", refresh=args.refresh, offline=args.offline)
+
+
+def cmd_jlc_enrich(args) -> int:
+    from .enrich import OVERWRITE_KEYS, enrich
+
+    lib = Library(args.root, args.config)
+    overwrite = set(OVERWRITE_KEYS) if "all" in (args.overwrite or []) else set(args.overwrite or [])
+
+    def progress(n, total, name):
+        if not args.quiet and sys.stderr.isatty():
+            sys.stderr.write(f"\r  looking up {n}/{total} {name[:40]:40}")
+            sys.stderr.flush()
+            if n == total:
+                sys.stderr.write("\r" + " " * 70 + "\r")
+
+    reports = enrich(lib, _client(args), _only(args), overwrite, args.write, progress)
+    totals = Counter()
+    for r in reports:
+        if r.empty or (args.quiet and not (r.changes or r.errors)):
+            continue
+        head = r.name + (f"  ({r.code}, {r.mpn})" if r.code else "")
+        print(head)
+        for tag, items in (("set  ", r.changes), ("ERROR", r.errors), ("warn ", r.warnings), ("note ", r.notes)):
+            if args.quiet and tag in ("warn ", "note "):
+                continue
+            for x in items:
+                print(f"    {tag} {x}")
+    for r in reports:
+        totals["changes"] += len(r.changes)
+        totals["errors"] += len(r.errors)
+        totals["warnings"] += len(r.warnings)
+        totals["symbols"] += 1 if r.changes else 0
+    verb = "Filled/changed" if args.write else "Would fill/change"
+    print(f"\nLooked up {len(reports)} symbols. {verb} {totals['changes']} fields in {totals['symbols']} symbols; "
+          f"{totals['errors']} errors and {totals['warnings']} warnings need a person.")
+    if not args.write and totals["changes"]:
+        print("Dry run - nothing written. Re-run with --write, then review with `git diff`.")
+    return 0
+
+
+def cmd_new_passive(args) -> int:
+    from . import create
+    from .jlc import CODE_RE, JLCError
+
+    lib = Library(args.root, args.config)
+    client = _client(args)
+    spec = args.spec
+    try:
+        candidates: list[dict] = []
+        if len(spec) == 1 and CODE_RE.match(spec[0].upper()):
+            code = spec[0].upper()
+        elif len(spec) == 3 and spec[0].upper() in ("R", "C"):
+            kind, package, value = spec[0].upper(), spec[1], spec[2]
+            if kind == "R":
+                candidates = create.find_resistors(client, package, value, args.tolerance)
+            else:
+                if args.voltage is None:
+                    print("Capacitors need --voltage (the minimum voltage rating, e.g. --voltage 16).", file=sys.stderr)
+                    return 2
+                candidates = create.find_capacitors(client, package, value, args.voltage, args.dielectric)
+            if not candidates:
+                print(f"No JLCPCB part found for {' '.join(spec)}.", file=sys.stderr)
+                return 1
+            code = args.pick.upper() if args.pick else f"C{candidates[0]['lcsc']}"
+        else:
+            print("Usage: new-passive C25804 | new-passive R 0603 4k7 [--tolerance 1] | "
+                  "new-passive C 0402 100n --voltage 16 [--dielectric X7R]", file=sys.stderr)
+            return 2
+
+        if candidates:
+            print("JLCPCB candidates (Basic first, then Preferred, then price):")
+            for row in candidates[:8]:
+                tag = "Basic" if row.get("is_basic") else "Preferred" if row.get("is_preferred") else "Extended"
+                mark = "->" if f"C{row['lcsc']}" == code else "  "
+                print(f"  {mark} C{row['lcsc']:<9} {tag:9} {row.get('mfr', ''):24} {row.get('description', '')[:70]}")
+            print()
+
+        dupes = create.existing_with_code(lib, code)
+        if dupes and not args.force:
+            print(f"{code} is already in the library as {', '.join(dupes)} (use --force to add it again).")
+            return 1
+        part = client.part(code)
+        if part is None:
+            print(f"{code} is not known to JLCPCB or LCSC.", file=sys.stderr)
+            return 1
+        p = create.plan(lib, part, name=args.name, footprint=args.footprint, candidates=candidates)
+        if p.name in lib.symbols:
+            print(f"{p.name} already exists in the library.")
+            return 1
+        sym = create.build_symbol(lib, p)
+    except JLCError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+
+    print(f"{p.name}  <- {part.code} {part.mpn} ({part.manufacturer}, {part.pcba_type or 'not at JLCPCB'})")
+    for k in ("Value", "Footprint", "Description", "Datasheet", "JLCPCB Category"):
+        print(f"    {k:16} {sym.field(k)}")
+    for n in p.notes:
+        print(f"    note: {n}")
+    if args.dry_run:
+        print("\nDry run - nothing written.")
+        return 0
+    path = create.write(sym)
+    print(f"\nwrote {lib.rel(path)}  (Part Version {create.NEW_PART_VERSION}: review it, then set 1.0.0)")
+    return 0
+
+
+# --------------------------------------------------------------------------- renames / vendoring
+
+def cmd_rename(args) -> int:
+    from . import relink
+
+    lib = Library(args.root, args.config)
+    if args.kind == "auto":
+        plan = relink.auto_renames(lib)
+        if args.only:
+            plan = [x for x in plan if _match_item(x[1], args.only)]
+        for kind, old, new, why in plan:
+            print(f"{kind:9} {old}  ->  {new}   ({why})")
+        if not plan:
+            print("Nothing to rename.")
+            return 0
+        if not args.write:
+            print(f"\nWould rename {len(plan)} items. Dry run - re-run with --write to apply.")
+            return 0
+        for kind, old, new, _ in plan:
+            lib = Library(args.root, args.config)          # reload: earlier renames change the library
+            pool = {"symbol": lib.symbols, "footprint": lib.footprints, "model": lib.model_files}[kind]
+            if old in pool:
+                relink.rename(lib, kind, old, new, write=True)
+        print(f"\nRenamed {len(plan)} items. Projects that use them: Update Symbols/Footprints from Library.")
+        return 0
+    if not (args.old and args.new):
+        print("Usage: rename symbol|footprint|model OLD NEW [--write]   or   rename auto [--write]", file=sys.stderr)
+        return 2
+    try:
+        results = relink.rename(lib, args.kind, args.old, args.new, args.write)
+    except relink.RenameError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    _print_changes(lib, results, args.write)
+    return 0
+
+
+def cmd_vendor_stock(args) -> int:
+    from . import relink
+
+    share = Path(args.kicad_share) if args.kicad_share else relink.find_kicad_share()
+    if share is None or not (share / "footprints").is_dir():
+        print("KiCad's stock libraries were not found. Pass --kicad-share <KiCad>/share/kicad.", file=sys.stderr)
+        return 2
+    lib = Library(args.root, args.config)
+    results, problems = relink.vendor_stock(lib, share, args.write)
+    _print_changes(lib, results, args.write)
+    for p in problems:
+        print(f"PROBLEM: {p}")
+    if results:
+        print("Then run `python tools/fablib fix --write` to bring the copied footprints up to the standard.")
+    return 1 if problems else 0
+
+
 # --------------------------------------------------------------------------- entry point
 
 def build_parser() -> argparse.ArgumentParser:
@@ -205,6 +446,8 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--severity", choices=SEVERITIES, help="minimum severity to show")
     a.add_argument("-o", "--output", help="write to a file instead of the console")
     a.add_argument("--no-fail", action="store_true", help="exit 0 even if errors are found")
+    a.add_argument("--baseline", metavar="FILE", help="hide issues listed in this baseline (fail only on new ones)")
+    a.add_argument("--write-baseline", metavar="FILE", help="save the current issues as the baseline and exit")
     a.set_defaults(func=cmd_audit)
 
     fx = sub.add_parser("fix", help="apply the safe automatic fixes (dry run unless --write)")
@@ -219,6 +462,59 @@ def build_parser() -> argparse.ArgumentParser:
 
     r = sub.add_parser("rules", help="list every rule")
     r.set_defaults(func=cmd_rules)
+
+    e = sub.add_parser("export-csv", help="write every symbol's fields to a spreadsheet")
+    e.add_argument("-o", "--output", default="parts.csv")
+    e.add_argument("--only", nargs="+", metavar="NAME")
+    e.set_defaults(func=cmd_export_csv)
+
+    i = sub.add_parser("import-csv", help="apply the edited spreadsheet (dry run unless --write)")
+    i.add_argument("file")
+    i.add_argument("--write", action="store_true")
+    i.set_defaults(func=cmd_import_csv)
+
+    def net(sp):
+        sp.add_argument("--refresh", action="store_true", help="ignore cached JLC/LCSC data")
+        sp.add_argument("--offline", action="store_true", help="use only cached data")
+
+    j = sub.add_parser("jlc-enrich", help="fill in / cross-check part data from JLCPCB and LCSC (dry run unless --write)")
+    j.add_argument("--only", nargs="+", metavar="NAME")
+    j.add_argument("--overwrite", nargs="+", metavar="FIELD",
+                   choices=["description", "pcba", "category", "manufacturer", "mpn", "datasheet", "value", "all"],
+                   help="also replace existing values of these fields (default: only fill empty ones)")
+    j.add_argument("--write", action="store_true")
+    j.add_argument("-q", "--quiet", action="store_true", help="only show changes and errors")
+    net(j)
+    j.set_defaults(func=cmd_jlc_enrich)
+
+    n = sub.add_parser("new-passive", help="create a derived R/C/L/FB/LED symbol from a JLCPCB part",
+                       description="Examples:  new-passive R 0603 4k7   |   new-passive C 0402 100n --voltage 16 "
+                                   "--dielectric X7R   |   new-passive C25804")
+    n.add_argument("spec", nargs="+", help="a JLCPCB part number, or R|C PACKAGE VALUE")
+    n.add_argument("--tolerance", type=float, default=1.0, help="resistor tolerance in %% (default 1)")
+    n.add_argument("--voltage", type=float, help="capacitor: minimum voltage rating")
+    n.add_argument("--dielectric", help="capacitor: X5R, X7R, C0G ...")
+    n.add_argument("--pick", metavar="CODE", help="use this candidate instead of the first one")
+    n.add_argument("--name", help="override the generated symbol name")
+    n.add_argument("--footprint", help="override the footprint (name in this library)")
+    n.add_argument("--force", action="store_true", help="create it even if the JLC part is already in the library")
+    n.add_argument("--dry-run", action="store_true")
+    net(n)
+    n.set_defaults(func=cmd_new_passive)
+
+    rn = sub.add_parser("rename", help="rename a symbol/footprint/3D model and every reference to it")
+    rn.add_argument("kind", choices=["symbol", "footprint", "model", "auto"],
+                    help="'auto' = every rename the standard asks for (bad characters, .stp/.STEP models)")
+    rn.add_argument("old", nargs="?")
+    rn.add_argument("new", nargs="?")
+    rn.add_argument("--only", nargs="+", metavar="NAME", help="auto: only these items")
+    rn.add_argument("--write", action="store_true")
+    rn.set_defaults(func=cmd_rename)
+
+    v = sub.add_parser("vendor-stock", help="copy KiCad stock footprints/3D models used by the library into it")
+    v.add_argument("--kicad-share", help="KiCad's share/kicad folder (default: auto-detect)")
+    v.add_argument("--write", action="store_true")
+    v.set_defaults(func=cmd_vendor_stock)
     return p
 
 
