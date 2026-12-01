@@ -1,0 +1,228 @@
+# JLCPCB layer stackups used to generate KiCad board stackups.
+#
+# 4- and 6-layer stackups are copied by hand from JLC's impedance page, where
+# they are listed for 1.6 mm boards with 1 oz outer / 0.5 oz inner copper.
+# Order the board with the same stackup ID (JLC's order form: "Impedance control"
+# -> "Specified stackup").
+#
+# Each dielectric is listed top to bottom; `plies` are [material, thickness mm],
+# also top to bottom as printed on JLC's page. Only stackups that read
+# unambiguously from the page are included; add others the same way.
+#
+# 2-layer boards are a single FR-4 core. JLC publishes no 2-layer stackup, so
+# those entries are derived: core = finished thickness - 2 x 1 oz copper.
+
+source = "https://jlcpcb.com/impedance"
+verified_on = "2026-12-01"
+
+[copper]
+oz_to_mm = 0.035                   # 1 oz finished copper
+outer_mm = 0.035                   # 1 oz, as printed in JLC's stackup tables
+inner_mm = 0.0152                  # 0.5 oz, as printed in JLC's stackup tables
+
+# Dielectric constants from JLC's impedance page. JLC gives no frequency or
+# loss tangent; 0.02 is KiCad's default.
+[materials]
+"7628" = { epsilon_r = 4.4, loss_tangent = 0.02 }
+"3313" = { epsilon_r = 4.1, loss_tangent = 0.02 }
+"1080" = { epsilon_r = 3.91, loss_tangent = 0.02 }
+"2116" = { epsilon_r = 4.16, loss_tangent = 0.02 }
+"core" = { epsilon_r = 4.6, loss_tangent = 0.02 }
+
+# ---------------------------------------------------------------- 2 layers (derived)
+
+[[stackup]]
+id = "JLC-2L-1.6mm"
+layers = 2
+thickness = 1.6
+derived = true
+dielectrics = [{ type = "core", plies = [["core", 1.53]] }]
+
+[[stackup]]
+id = "JLC-2L-1.2mm"
+layers = 2
+thickness = 1.2
+derived = true
+dielectrics = [{ type = "core", plies = [["core", 1.13]] }]
+
+[[stackup]]
+id = "JLC-2L-1.0mm"
+layers = 2
+thickness = 1.0
+derived = true
+dielectrics = [{ type = "core", plies = [["core", 0.93]] }]
+
+[[stackup]]
+id = "JLC-2L-0.8mm"
+layers = 2
+thickness = 0.8
+derived = true
+dielectrics = [{ type = "core", plies = [["core", 0.73]] }]
+
+# ---------------------------------------------------------------- 4 layers, 1.6 mm
+
+[[stackup]]
+id = "JLC04161H-7628"
+layers = 4
+thickness = 1.6
+note = "JLC's default when no stackup is specified"
+dielectrics = [
+  { type = "prepreg", plies = [["7628", 0.2104]] },
+  { type = "core", plies = [["core", 1.065]] },
+  { type = "prepreg", plies = [["7628", 0.2104]] },
+]
+
+[[stackup]]
+id = "JLC04161H-3313"
+layers = 4
+thickness = 1.6
+dielectrics = [
+  { type = "prepreg", plies = [["3313", 0.0994]] },
+  { type = "core", plies = [["core", 1.265]] },
+  { type = "prepreg", plies = [["3313", 0.0994]] },
+]
+
+[[stackup]]
+id = "JLC04161H-1080"
+layers = 4
+thickness = 1.6
+dielectrics = [
+  { type = "prepreg", plies = [["1080", 0.0764]] },
+  { type = "core", plies = [["core", 1.265]] },
+  { type = "prepreg", plies = [["1080", 0.0764]] },
+]
+
+[[stackup]]
+id = "JLC04161H-2116"
+layers = 4
+thickness = 1.6
+dielectrics = [
+  { type = "prepreg", plies = [["2116", 0.1164]] },
+  { type = "core", plies = [["core", 1.265]] },
+  { type = "prepreg", plies = [["2116", 0.1164]] },
+]
+
+[[stackup]]
+id = "JLC04161H-7628A"
+layers = 4
+thickness = 1.6
+dielectrics = [
+  { type = "prepreg", plies = [["7628", 0.218], ["1080", 0.0764]] },
+  { type = "core", plies = [["core", 0.865]] },
+  { type = "prepreg", plies = [["1080", 0.0764], ["7628", 0.218]] },
+]
+
+[[stackup]]
+id = "JLC04161H-3313A"
+layers = 4
+thickness = 1.6
+dielectrics = [
+  { type = "prepreg", plies = [["3313", 0.107], ["3313", 0.0994]] },
+  { type = "core", plies = [["core", 1.065]] },
+  { type = "prepreg", plies = [["3313", 0.0994], ["3313", 0.107]] },
+]
+
+[[stackup]]
+id = "JLC04161H-1080A"
+layers = 4
+thickness = 1.6
+dielectrics = [
+  { type = "prepreg", plies = [["1080", 0.084], ["1080", 0.0764]] },
+  { type = "core", plies = [["core", 1.065]] },
+  { type = "prepreg", plies = [["1080", 0.0764], ["1080", 0.084]] },
+]
+
+[[stackup]]
+id = "JLC04161H-2116B"
+layers = 4
+thickness = 1.6
+dielectrics = [
+  { type = "prepreg", plies = [["2116", 0.124], ["7628", 0.2104]] },
+  { type = "core", plies = [["core", 0.865]] },
+  { type = "prepreg", plies = [["7628", 0.2104], ["2116", 0.124]] },
+]
+
+[[stackup]]
+id = "JLC04161H-2116C"
+layers = 4
+thickness = 1.6
+dielectrics = [
+  { type = "prepreg", plies = [["2116", 0.124], ["1080", 0.0764]] },
+  { type = "core", plies = [["core", 1.065]] },
+  { type = "prepreg", plies = [["1080", 0.0764], ["2116", 0.124]] },
+]
+
+# ---------------------------------------------------------------- 6 layers, 1.6 mm
+
+[[stackup]]
+id = "JLC06161H-3313"
+layers = 6
+thickness = 1.6
+note = "the same as JLC's default 6-layer stackup apart from the middle prepreg (0.1088 vs 0.1164 mm)"
+dielectrics = [
+  { type = "prepreg", plies = [["3313", 0.0994]] },
+  { type = "core", plies = [["core", 0.55]] },
+  { type = "prepreg", plies = [["2116", 0.1088]] },
+  { type = "core", plies = [["core", 0.55]] },
+  { type = "prepreg", plies = [["3313", 0.0994]] },
+]
+
+[[stackup]]
+id = "JLC06161H-7628"
+layers = 6
+thickness = 1.6
+dielectrics = [
+  { type = "prepreg", plies = [["7628", 0.2104]] },
+  { type = "core", plies = [["core", 0.4]] },
+  { type = "prepreg", plies = [["7628", 0.2028]] },
+  { type = "core", plies = [["core", 0.4]] },
+  { type = "prepreg", plies = [["7628", 0.2104]] },
+]
+
+[[stackup]]
+id = "JLC06161H-1080"
+layers = 6
+thickness = 1.6
+dielectrics = [
+  { type = "prepreg", plies = [["1080", 0.0764]] },
+  { type = "core", plies = [["core", 0.55]] },
+  { type = "prepreg", plies = [["7628", 0.2104]] },
+  { type = "core", plies = [["core", 0.55]] },
+  { type = "prepreg", plies = [["1080", 0.0764]] },
+]
+
+[[stackup]]
+id = "JLC06161H-1080A"
+layers = 6
+thickness = 1.6
+dielectrics = [
+  { type = "prepreg", plies = [["1080", 0.0764]] },
+  { type = "core", plies = [["core", 0.6]] },
+  { type = "prepreg", plies = [["3313", 0.0994]] },
+  { type = "core", plies = [["core", 0.6]] },
+  { type = "prepreg", plies = [["1080", 0.0764]] },
+]
+
+[[stackup]]
+id = "JLC06161H-3313B"
+layers = 6
+thickness = 1.6
+dielectrics = [
+  { type = "prepreg", plies = [["3313", 0.0994]] },
+  { type = "core", plies = [["core", 0.4]] },
+  { type = "prepreg", plies = [["7628", 0.2104], ["7628", 0.2104]] },
+  { type = "core", plies = [["core", 0.4]] },
+  { type = "prepreg", plies = [["3313", 0.0994]] },
+]
+
+[[stackup]]
+id = "JLC06161H-2116B"
+layers = 6
+thickness = 1.6
+dielectrics = [
+  { type = "prepreg", plies = [["2116", 0.1164]] },
+  { type = "core", plies = [["core", 0.5]] },
+  { type = "prepreg", plies = [["1080", 0.0764], ["1080", 0.0764]] },
+  { type = "core", plies = [["core", 0.5]] },
+  { type = "prepreg", plies = [["2116", 0.1164]] },
+]

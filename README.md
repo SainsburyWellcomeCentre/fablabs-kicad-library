@@ -250,6 +250,17 @@ The part data comes from two public, unofficial sources: [jlcsearch](https://jlc
 
 The rule values (field names, line widths, designators, and so on) live in [tools/library_rules.toml](tools/library_rules.toml), so the standard and the checker stay in sync.
 
+## JLCPCB stackups and design rules
+
+`templates/` holds KiCad project templates for JLCPCB's 2-, 4- and 6-layer stackups, with JLC's manufacturing limits as the design rules. Set `KICAD_USER_TEMPLATE_DIR` to that folder (Preferences → Configure Paths), then use *File → New Project from Template*. To move an existing board onto a JLC stackup:
+
+```powershell
+python tools/jlcstack list                                              # stackups we have data for
+python tools/jlcstack apply C:\path\to\board.kicad_pro JLC04161H-7628   # dry run, then --write
+```
+
+Details, including ordering and what the rules don't cover, are in [docs/jlcpcb.md](docs/jlcpcb.md).
+
 ## Images
 
 Screenshots used in this README live in `docs/images/`. If you update screenshots, keep them in that folder and reference them with relative paths (already used throughout this document).

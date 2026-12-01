@@ -55,6 +55,9 @@ jobs:
       - name: Export every symbol and footprint as SVG
         run: python3 tools/fablib render -o render
 
+      - name: Prove the JLCPCB design rules with KiCad's DRC
+        run: python3 tools/jlcstack check
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
