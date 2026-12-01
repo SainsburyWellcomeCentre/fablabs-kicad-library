@@ -241,9 +241,21 @@ class TestRename(LibTestCase):
         used = {b.name: b.footprints for b in lib.blocks}
         self.assertFalse(any(fp.endswith(":R_0603_1608M") for fps in used.values() for fp in fps))
 
+    def plant_stp_model(self) -> str:
+        """Give one footprint a '.stp' model (independent of the repo's current state)."""
+        prefix = self.lib.cfg["models"]["prefix"]
+        fp = next(f for f in self.lib.footprints.values()
+                  if len(f.models) == 1 and (self.lib.model_file_for(f.models[0]) or "") in self.lib.model_files)
+        old = self.lib.model_file_for(fp.models[0])
+        stp = "Planted_Model.stp"
+        self.lib.model_files[old].rename(self.lib.model_dir / stp)
+        fp.node.first("model").set_value(0, prefix + stp, string=True)
+        fp.save()
+        self.reload()
+        return stp
+
     def test_rename_model_and_auto_plan(self):
-        stp = next((m for m in self.lib.model_files if m.lower().endswith(".stp")), None)
-        self.assertIsNotNone(stp, "fixture library should contain a .stp model")
+        stp = self.plant_stp_model()
         plan = relink.auto_renames(self.lib)
         target = next(new for kind, old, new, _ in plan if kind == "model" and old == stp)
         relink.rename_model(self.lib, stp, target, write=True)
@@ -251,6 +263,15 @@ class TestRename(LibTestCase):
         self.assertIn(target, lib.model_files)
         self.assertNotIn(stp, lib.model_files)
         self.assertTrue(any(lib.model_file_for(m) == target for fp in lib.footprints.values() for m in fp.models))
+
+    def test_case_only_rename(self):
+        """R_..._54K9 -> R_..._54k9 must rename the file too (Windows paths compare case-insensitively)."""
+        old = next(s.name for s in self.lib.symbols.values() if s.extends == "!R")
+        new = old.swapcase().replace("!", "!")
+        relink.rename_symbol(self.lib, old, new, write=True)
+        names = [p.name for p in self.lib.sym_dir.iterdir()]
+        self.assertIn(f"{new}.kicad_sym", names)
+        self.assertNotIn(f"{old}.kicad_sym", names)
 
     def test_dry_run_writes_nothing(self):
         before = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}

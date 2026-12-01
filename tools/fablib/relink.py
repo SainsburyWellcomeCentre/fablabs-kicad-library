@@ -44,7 +44,7 @@ def _tracked(lib: Library, path: Path) -> bool:
 
 
 def move(lib: Library, src: Path, dst: Path) -> None:
-    if src == dst:
+    if str(src) == str(dst):        # not `src == dst`: Windows paths compare case-insensitively
         return
     case_only = src.name.lower() == dst.name.lower() and src.parent == dst.parent
     if dst.exists() and not case_only:
