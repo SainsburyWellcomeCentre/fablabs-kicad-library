@@ -98,14 +98,24 @@ class SList:
         idx = next(i for i, it in enumerate(self.items) if it is child)
         del self.items[idx]
 
+    def newline(self) -> str:
+        """Line ending already used around this list ("\\r\\n" on Windows checkouts, else "\\n")."""
+        for ws in [self.pre, self.tail, *(it.pre for it in self.items)]:
+            if "\r\n" in ws:
+                return "\r\n"
+            if "\n" in ws:
+                return "\n"
+        return "\n"
+
     def insert(self, index: int, child: "SList | Atom", depth: int) -> None:
         """Insert a node built with :func:`build` at ``index``; ``depth`` is this list's depth."""
-        _format(child, depth + 1)
+        nl = self.newline()
+        _format(child, depth + 1, nl)
         if isinstance(child, Atom):
             child.pre = " "
         self.items.insert(index, child)
         if isinstance(child, SList) and not self.tail:
-            self.tail = "\n" + "\t" * depth
+            self.tail = nl + "\t" * depth
 
     def append(self, child: "SList | Atom", depth: int) -> None:
         self.insert(len(self.items), child, depth)
@@ -279,16 +289,16 @@ def build(spec) -> Node:
     return Atom(str(spec))
 
 
-def _format(node: Node, depth: int) -> None:
+def _format(node: Node, depth: int, nl: str = "\n") -> None:
     """Give a freshly built node KiCad-style whitespace for nesting level ``depth``."""
     if isinstance(node, Atom):
         return
-    node.pre = "\n" + "\t" * depth
+    node.pre = nl + "\t" * depth
     has_lists = False
     for k, it in enumerate(node.items):
         if isinstance(it, Atom):
             it.pre = "" if k == 0 else " "
         else:
             has_lists = True
-            _format(it, depth + 1)
-    node.tail = "\n" + "\t" * depth if has_lists else ""
+            _format(it, depth + 1, nl)
+    node.tail = nl + "\t" * depth if has_lists else ""

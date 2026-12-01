@@ -61,6 +61,13 @@ class TestSexpr(unittest.TestCase):
         self.assertIn('\n\t\t(property "A" ""\n\t\t\t(at 0 1.27 0)\n\t\t\t(effects\n\t\t\t\t(font\n'
                       '\t\t\t\t\t(size 1.27 1.27)\n\t\t\t\t)\n\t\t\t)\n\t\t)\n\t)', out)
 
+    def test_insert_keeps_crlf_line_endings(self):
+        """Windows checkouts (core.autocrlf) use CRLF; inserted nodes must not mix in bare LF."""
+        root = sexpr.parse('(lib\r\n\t(symbol "x"\r\n\t\t(in_bom yes)\r\n\t)\r\n)\r\n').root
+        root.first("symbol").append(sexpr.build(["property", sexpr.Q("A"), sexpr.Q(""), ["at", 0, 0, 0]]), depth=1)
+        out = sexpr.Document([root], "\r\n").dumps()
+        self.assertEqual(out.count("\n"), out.count("\r\n"), out)
+
     def test_fmt_num(self):
         self.assertEqual(sexpr.fmt_num(0.1), "0.1")
         self.assertEqual(sexpr.fmt_num(2.0), "2")
