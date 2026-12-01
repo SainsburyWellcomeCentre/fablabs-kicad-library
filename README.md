@@ -175,6 +175,7 @@ The full rules are in [docs/part_entry_standards.md](docs/part_entry_standards.m
 7. Commit small changes with clear messages and push your branch. At the end of the day notify a maintainer that your branch is ready to merge.
 
 Merge checklist for maintainers (end-of-day)
+- [ ] The **Library check** on the pull request is green. It runs the tool tests, fails on any audit problem that isn't in `tools/audit_baseline.json`, and attaches SVG previews of every symbol and footprint (rendered by KiCad 10) as the `library-previews` artifact.
 - [ ] Branch is up-to-date with `main` (rebase or merge completed).
 - [ ] All new symbols have matching footprints and naming follows conventions.
 - [ ] Basic local tests done (part placed in a sample schematic/PCB and DRC run).

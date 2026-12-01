@@ -216,6 +216,46 @@ def cmd_canonicalize(args) -> int:
     return rc
 
 
+def cmd_render(args) -> int:
+    """Load every symbol and footprint with kicad-cli and export SVG previews (CI uses this as a load test)."""
+    import subprocess
+    import tempfile
+
+    from . import sexpr
+
+    cli = _find_kicad_cli()
+    if not cli:
+        print("kicad-cli not found. Install KiCad 10, add it to PATH or set KICAD_CLI.", file=sys.stderr)
+        return 2
+    lib = Library(args.root, args.config)
+    out = Path(args.output)
+    rc = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        # kicad-cli can't export from a .kicad_symdir, so merge it into one library first.
+        k = lib.cfg["kicad"]
+        merged = sexpr.parse(f'(kicad_symbol_lib\n\t(version {k["symbol_version"]})\n\t(generator "fablib")\n'
+                             f'\t(generator_version "{k["generator_version"]}")\n)\n')
+        for s in lib.symbols.values():
+            if args.only and not _match_item(s.name, args.only):
+                continue
+            node = sexpr.parse(sexpr.Document([s.node], "").dumps().strip()).root
+            merged.root.append(node, depth=0)
+        merged_path = Path(tmp) / f"{lib.name}.kicad_sym"
+        sexpr.save(merged, merged_path)
+        jobs = [("symbols", ["sym", "export", "svg", "-o", str(out / "symbols"), str(merged_path)]),
+                ("footprints", ["fp", "export", "svg", "-o", str(out / "footprints"), str(lib.fp_dir)])]
+        for what, job in jobs:
+            (out / what).mkdir(parents=True, exist_ok=True)
+            p = subprocess.run([cli, *job], capture_output=True, text=True)
+            n = len(list((out / what).glob("*.svg")))
+            errors = [ln for ln in (p.stdout + p.stderr).splitlines() if "error" in ln.lower() or "fail" in ln.lower()]
+            print(f"{what}: {n} SVGs in {out / what}" + (f", kicad-cli exit code {p.returncode}" if p.returncode else ""))
+            for ln in errors[:20]:
+                print(f"    {ln}")
+            rc = rc or p.returncode or (1 if errors else 0)
+    return rc
+
+
 def cmd_rules(args) -> int:
     for r in RULES.values():
         print(f"{SEV_LABEL[r.severity]}  {'fix' if r.fixable else '   '}  {r.id:26}  {r.title}")
@@ -462,6 +502,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     r = sub.add_parser("rules", help="list every rule")
     r.set_defaults(func=cmd_rules)
+
+    rd = sub.add_parser("render", help="export SVG previews of every symbol and footprint with kicad-cli")
+    rd.add_argument("-o", "--output", default="render", help="output folder (default: render/)")
+    rd.add_argument("--only", nargs="+", metavar="NAME", help="only these symbols (footprints are all exported)")
+    rd.set_defaults(func=cmd_render)
 
     e = sub.add_parser("export-csv", help="write every symbol's fields to a spreadsheet")
     e.add_argument("-o", "--output", default="parts.csv")
