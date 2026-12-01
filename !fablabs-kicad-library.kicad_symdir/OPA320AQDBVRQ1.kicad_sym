@@ -136,21 +136,21 @@
 				)
 			)
 		)
-		(property "ki_keywords" "OpAmp Operational Amplifier"
+		(property "ki_locked" ""
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
-			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "ki_locked" ""
+		(property "ki_keywords" "OpAmp Operational Amplifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
+			(hide yes)
 			(effects
 				(font
 					(size 1.27 1.27)

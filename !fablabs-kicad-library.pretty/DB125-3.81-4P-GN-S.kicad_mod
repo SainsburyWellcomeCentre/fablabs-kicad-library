@@ -1,7 +1,7 @@
 (footprint "DB125-3.81-4P-GN-S"
-	(version 20241229)
+	(version 20260206)
 	(generator "pcbnew")
-	(generator_version "9.0")
+	(generator_version "10.0")
 	(layer "F.Cu")
 	(descr "Connector, Screw Terminal Block, 4 Position (1x4), M2, THT")
 	(property "Reference" "REF**"
@@ -53,6 +53,7 @@
 		)
 	)
 	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
 	(fp_line
 		(start -7.7 -3.5)
 		(end 8.3 -3.5)
