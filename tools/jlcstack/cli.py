@@ -146,7 +146,7 @@ def cmd_footprints(args) -> int:
     from fnmatch import fnmatchcase
 
     from .check import find_kicad_cli
-    from .footprints import check_footprints
+    from .footprints import check_footprints, joined_pads
 
     cli = find_kicad_cli()
     if not cli:
@@ -161,7 +161,7 @@ def cmd_footprints(args) -> int:
         paths = [p for p in paths if any(fnmatchcase(p.stem, pat) for pat in args.only)]
     d = load()
     s = _stackup(d, args.stackup)
-    results = check_footprints(d, s, _opts(args), cli, paths, lib.name)
+    results = check_footprints(d, s, _opts(args), cli, paths, lib.name, joined_pads(lib))
     errors = 0
     for r in sorted(results.values(), key=lambda r: r.name.lower()):
         shown = [v for v in r.violations if not args.type or any(v[1].startswith(t) for t in args.type)]

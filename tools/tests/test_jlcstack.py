@@ -80,6 +80,19 @@ class TestGenerate(unittest.TestCase):
                                  "out of date - run: python tools/jlcstack template --all")
 
 
+class TestJoinedPads(unittest.TestCase):
+    def test_stacked_symbol_pins_share_a_net(self):
+        """USB-C: the symbol stacks GND (A1/A12/B1/B12) and VBUS (A4/A9/B4/B9); the data pins stay apart."""
+        from fablib.rules import Library
+        from jlcstack.footprints import joined_pads
+
+        usb = joined_pads(Library(TOOLS.parent))["TYPE-C_16PIN_2MD_073"]
+        self.assertEqual(len({usb[p] for p in ("A1", "A12", "B1", "B12")}), 1)
+        self.assertEqual(len({usb[p] for p in ("A4", "A9", "B4", "B9")}), 1)
+        self.assertNotEqual(usb["A1"], usb["A4"])
+        self.assertNotIn("A5", usb)
+
+
 class TestApply(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -149,9 +162,19 @@ class TestKiCadDrc(unittest.TestCase):
                 '(footprint "THIN" (version 20260206) (generator "pcbnew") (layer "F.Cu") (attr through_hole)'
                 ' (pad "1" thru_hole circle (at 0 0) (size 1.2 1.2) (drill 1) (layers "*.Cu" "*.Mask")))\n',
                 encoding="utf-8")
+            # USB-C style: A1 and B12 drawn on top of each other. Fine when the symbol joins them, a short if not.
+            stacked = ('(footprint "{}" (version 20260206) (generator "pcbnew") (layer "F.Cu") (attr smd)'
+                       ' (pad "A1" smd rect (at 0 0) (size 0.6 1.2) (layers "F.Cu" "F.Mask" "F.Paste"))'
+                       ' (pad "B12" smd rect (at 0 0) (size 0.6 1.2) (layers "F.Cu" "F.Mask" "F.Paste")))\n')
+            joined, loose = Path(tmp) / "JOINED.kicad_mod", Path(tmp) / "LOOSE.kicad_mod"
+            joined.write_text(stacked.format("JOINED"), encoding="utf-8")
+            loose.write_text(stacked.format("LOOSE"), encoding="utf-8")
             res = check_footprints(D, D.stackups["JLC-2L-1.6mm"], data.Options(), check.find_kicad_cli(),
-                                   [good, bad, ring, thin], "lib")
+                                   [good, bad, ring, thin, joined, loose], "lib",
+                                   joined={"JOINED": {"A1": "A1", "B12": "A1"}})
         self.assertIn("silk_over_copper", {t for _, t, _ in res["BAD"].violations})
+        self.assertEqual(res["JOINED"].violations, [])
+        self.assertIn("shorting_items", {t for _, t, _ in res["LOOSE"].violations})
         self.assertIn("R_0603_1608M", res)
         self.assertNotIn("annular_width", {t for _, t, _ in res["RINGS"].violations})
         self.assertIn("annular_width", {t for _, t, _ in res["THIN"].violations})

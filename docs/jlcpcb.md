@@ -86,13 +86,13 @@ python tools/jlcstack footprints --profile standard # ... and JLC's recommended 
 python tools/jlcstack footprints --only 'SOT-23*' --type silk annular
 ```
 
-This places every footprint on a JLC board, gives each pad its own net, and runs KiCad's DRC. It reports:
+This places every footprint on a JLC board, gives each pad its own net, and runs KiCad's DRC. The exception is pads that the part's symbol wires together by stacking their pins, such as USB-C's A1/B12 or an exposed pad and its GND pin: those share a net, as they would on a real board. It reports:
 - silkscreen closer than 0.15 mm to pads;
 - through-hole annular rings below JLC's limit;
 - pads closer than 0.15 mm;
 - solder-mask bridges and drills out of range.
 
-Footprints whose pads deliberately overlap, such as USB-C GND/VBUS pairs, show up as "shorting items": that is expected. Silkscreen on pads is clipped in the Gerbers anyway (the templates turn on *Subtract soldermask from silkscreen*), but footprints should keep it clear.
+Overlapping pads whose pins the symbol does *not* stack show up as "shorting items": either the footprint is wrong, or the symbol needs those pins stacked. Silkscreen on pads is clipped in the Gerbers anyway (the templates turn on *Subtract soldermask from silkscreen*), but footprints should keep it clear.
 
 ## Keeping the data current
 
