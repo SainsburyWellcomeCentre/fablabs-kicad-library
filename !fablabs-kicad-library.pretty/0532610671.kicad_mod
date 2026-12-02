@@ -1,4 +1,4 @@
-(footprint "53261-0671"
+(footprint "0532610671"
 	(version 20260206)
 	(generator "pcbnew")
 	(generator_version "10.0")
@@ -17,7 +17,7 @@
 			(justify bottom)
 		)
 	)
-	(property "Value" "53261-0671"
+	(property "Value" "0532610671"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(uuid "4c47257d-a07c-47a6-9941-cdce3a47b0db")
@@ -586,7 +586,7 @@
 		(uuid "10fa31c1-d0b9-41f4-bcbc-ccfb3580f7bd")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/53261-0671.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/0532610671.step"
 		(offset
 			(xyz 0 0 0)
 		)

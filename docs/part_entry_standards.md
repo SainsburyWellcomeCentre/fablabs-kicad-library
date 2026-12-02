@@ -48,6 +48,7 @@ The library is **self-contained**: symbols only use footprints from this library
 - Use `C0G`, not `NP0` (they are the same dielectric).
 - **Allowed characters:** `A–Z a–z 0–9 _ . % + - !`. If an MPN contains spaces, commas, brackets or slashes, replace them with `_` in the *name*. The exact MPN goes in the `MFR.Part #` field (e.g. `TB67H450FNG,EL` → name `TB67H450FNG_EL`).
 - Packaging suffixes may be dropped from the name (`1N4148WS` for `1N4148WS-7-F`), but `MFR.Part #` must be the full orderable number.
+- **Molex** numbers are written several ways (`53261-0671`, `532610671`, `0532610671`). Use the 10-digit form with the leading zero and no dash, `0532610671`, for the symbol, the footprint, the 3D model and `MFR.Part #`. JLC lists it without the zero, so search JLC for `532610671`. `[names.manufacturer_format]` in `tools/library_rules.toml` holds the format, and the audit checks it.
 - Footprints: chip passives use `<type>_<imperial>_<metric>M` (`R_0603_1608M`). Generic IC packages use KiCad-library style names (`SOIC-8_3.9x4.9mm_P1.27mm`, `QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm`). Part-specific footprints (connectors, modules) use the MPN. Do not keep EasyEDA-style names such as `SO-8_L4.9-W3.9-P1.27-LS5.9-BL`.
 - Renaming a symbol or footprint breaks the link from existing boards, so get the name right first time. If you must, use `python tools/fablib rename symbol|footprint|model OLD NEW --write`: it renames the file and updates every reference in the library and the design blocks. Projects that already use the part then need *Update Symbols/Footprints from Library* (or *Change Symbols* for a renamed symbol).
 
@@ -105,6 +106,7 @@ A derived part replaces every `{…}` with the real value: `Resistor, 0603, 10k�
 - **Pin placement:** inputs on the left, outputs on the right, positive supplies at the top, ground at the bottom. Group pins by function (e.g. all SPI pins together), not by pin number.
 - **Pin electrical types:** `power_in` for supply/ground pins; `passive` for passives and connectors; `input`/`output`/`bidirectional`/`open_collector` per the datasheet. Never use `unspecified`. Exposed pads are a separate pin with the same name as the pin they connect to (usually GND).
 - Hide pin numbers on two-pin passives; show them on everything else.
+- **Pins that are joined** (several GND or VBUS pins, an exposed pad and its GND pin) are **stacked**: drawn at the same position, one visible and the rest hidden, so a single wire connects them all. KiCad's own symbols do the same, for example USB-C's GND pins A1/A12/B1/B12.
 
 ## 5. Reference designators
 
@@ -137,6 +139,8 @@ A derived part replaces every `{…}` with the real value: `Resistor, 0603, 10k�
 | Description | Filled in (package, pitch, size) |
 | **Origin** | At the centre of the component (the pick-and-place centroid), *not* pin 1 |
 | **Rotation** | IPC-7351 zero orientation: pin 1 at top-left (chips: pin 1 on the left) |
+| Pad numbers | The datasheet's pin numbers. Mechanical/mounting pads with no symbol pin are `MP`; shield pads take the shield pin's number (`S1`) |
+| Two pins on one land | When the part has two pins on one physical pad (USB-C A1/B12, A4/B9), keep both numbers: draw two identical pads at the same position, and stack the two pins in the symbol. Don't merge them into one pad called `A1B12`. |
 
 The origin and rotation matter because JLC's CPL (pick-and-place) file uses them directly. A wrong origin or rotation makes JLC place the part incorrectly, or makes you correct it by hand in their viewer.
 

@@ -187,6 +187,17 @@ class TestFix(unittest.TestCase):
             self.assertEqual(texts[shown.value(0)].font, (0.1, 0.1, 0.015))
             self.assertEqual(texts[hidden.value(0)].font[:2], (0.8, 0.8))
 
+    def test_molex_parts_use_the_ten_digit_number(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            lib = copy_library(Path(tmp))
+            s = next(s for s in lib.symbols.values() if s.field("Manufacturer") == "Molex")
+            self.assertEqual([i for i in rules.run(lib) if i.rule == "sym-name-maker-format"], [])
+            fixes.set_field(lib, s, "MFR.Part #", s.name.lstrip("0"))                    # 532610671
+            fixes.set_field(lib, s, "Footprint", f"{lib.name}:{s.name[1:6]}-{s.name[6:]}")  # 53261-0671
+            s.save()
+            found = [i.message for i in rules.run(Library(Path(tmp))) if i.rule == "sym-name-maker-format"]
+            self.assertEqual(len(found), 2, found)
+
     def test_dry_run_writes_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
             plant_defects(copy_library(Path(tmp)))

@@ -405,6 +405,29 @@ def _(lib):
             yield s.name, f"MFR.Part # = {mpn!r}", _p(lib, s)
 
 
+def _mpn_key(x: str) -> str:
+    """53261-0671, 532610671 and 0532610671 are one part number."""
+    return re.sub(r"[^0-9A-Z]", "", x.upper()).lstrip("0")
+
+
+@rule("sym-name-maker-format", "warn", "symbol", "Part not named in its manufacturer's part-number format")
+def _(lib):
+    """Some makers' numbers are written several ways (Molex: 53261-0671 / 532610671 / 0532610671); the library
+    uses one ([names.manufacturer_format]) for the symbol, its MFR.Part # and a footprint named after the part."""
+    formats = {k: re.compile(v) for k, v in lib.cfg["names"].get("manufacturer_format", {}).items()}
+    for s in _syms(lib):
+        fmt = formats.get(lib.canonical_manufacturer(s.field("Manufacturer") or "") or "")
+        if fmt is None or not lib.is_orderable(s):
+            continue
+        mpn = s.field("MFR.Part #") or ""
+        for what, value in (("name", s.name), ("MFR.Part #", mpn)):
+            if value and not fmt.match(value):
+                yield s.name, f"{what} {value!r} should match {fmt.pattern}", _p(lib, s)
+        fp_lib, fp = lib.split_lib_id(s.field("Footprint") or "")
+        if fp_lib == lib.name and mpn and fp != s.name and _mpn_key(fp) == _mpn_key(mpn):
+            yield s.name, f"footprint {fp!r} should be named {s.name!r}", _p(lib, s)
+
+
 @rule("sym-manufacturer-alias", "warn", "symbol", "Manufacturer not spelled the standard way", fixable=True)
 def _(lib):
     for s in _syms(lib):

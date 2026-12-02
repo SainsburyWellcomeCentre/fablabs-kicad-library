@@ -27,6 +27,11 @@ allowed = '^[A-Za-z0-9_.%+!\-]+$'
 # Symbols whose name is a description rather than an MPN.
 descriptive_prefixes = ["R_", "C_", "L_", "FB_", "LED_", "J_"]
 
+# Manufacturers whose part numbers are written several ways: symbols, MFR.Part # and part-specific
+# footprints use the form given here (canonical manufacturer name from [manufacturers]).
+[names.manufacturer_format]
+Molex = '^\d{10}$'     # 10 digits, leading zero kept, no dash: 0532610671 (not 53261-0671 or 532610671)
+
 # Naming pattern for parts derived from each generic base symbol.
 [names.derived]
 "!R" = '^R_\d{4}_\d+(\.\d+)?[RkMm]\d*(_\d+(\.\d+)?%)?$'
