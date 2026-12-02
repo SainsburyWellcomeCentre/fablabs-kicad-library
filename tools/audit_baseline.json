@@ -40,11 +40,17 @@
       "SOT-323-3_L2.1-W1.3-P1.32-LS2.1-BR",
       "TSSOP-8"
     ],
+    "fp-line-width": [
+      "KHBNC503511"
+    ],
     "fp-no-courtyard": [
       "853-004-213R00Y",
       "IND-SMD_L2.5-W2.0-1",
       "QFN-24_L4.0-W4.0-P0.50-BL-EP2.8",
       "SOT-323-3_L2.1-W1.3-P1.32-LS2.1-BR"
+    ],
+    "fp-text-size": [
+      "KHBNC503511"
     ],
     "fp-unused": [
       "53398-0671",
@@ -83,8 +89,8 @@
     ],
     "sym-box-pin-length": [
       "!Conn_01x03",
-      "0532610671",
       "475070010",
+      "532610671",
       "74HC40103",
       "ABM8-272-T3_C20625731",
       "Conn_Header_Male_02x04_2.54",
