@@ -31,7 +31,7 @@
 				)
 			)
 		)
-		(property "Footprint" "!fablabs-kicad-library:C_SMD8x8.3"
+		(property "Footprint" "!fablabs-kicad-library:C_AE_SMD8x10"
 			(at 0 -7.62 0)
 			(show_name no)
 			(do_not_autoplace no)

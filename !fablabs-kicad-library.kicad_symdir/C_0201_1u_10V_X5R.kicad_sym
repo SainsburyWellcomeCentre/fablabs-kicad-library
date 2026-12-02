@@ -36,7 +36,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/bb7c7daf22f40d74dc9493dcdcae707d.pdf?productCode=C76935"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47,7 +47,7 @@
 				)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, 0201, 1uF, 10V, X5R, ±10%"
+		(property "Description" "Capacitor, MLCC, 0201, 1uF, 10V, X5R, ±20%"
 			(at 0 -10.922 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69,7 +69,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Murata Electronics"
+		(property "Manufacturer" "Murata"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102,7 +102,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" "Capacitors / Multilayer Ceramic Capacitors MLCC - SMD/SMT"
+		(property "JLCPCB Category" "Capacitors / Multilayer Ceramic Capacitors MLCC - SMD / SMT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

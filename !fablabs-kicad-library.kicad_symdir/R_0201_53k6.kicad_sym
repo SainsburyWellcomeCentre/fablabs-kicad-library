@@ -35,7 +35,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/3511efb0564cb1711d9237ab09d6e97b.pdf?productCode=C2096468"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -46,7 +46,7 @@
 				)
 			)
 		)
-		(property "Description" "Resistor, 0201, 53.6kΩ, ±1%, ±200ppm/℃, Thick Film Chip"
+		(property "Description" "Resistor, 0201, 53.6kΩ, ±1%, ±200ppm/℃, Thick Film"
 			(at 0 -2.794 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102,6 +102,17 @@
 			)
 		)
 		(property "JLCPCB Category" "Resistors / Chip Resistor - Surface Mount"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLCPCB PCBA Type" "Extended"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

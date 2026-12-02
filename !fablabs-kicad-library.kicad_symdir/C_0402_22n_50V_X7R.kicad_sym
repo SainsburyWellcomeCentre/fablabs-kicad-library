@@ -36,7 +36,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/09fe2daf22580a99fa7fea93ccb20fb7.pdf?productCode=C1532"
 			(at 3.81 0 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69,7 +69,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "FH (Guangdong Fenghua Advanced Tech)"
+		(property "Manufacturer" "Fenghua"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102,7 +102,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" "Capacitors / Multilayer Ceramic Capacitors MLCC - SMD/SMT"
+		(property "JLCPCB Category" "Capacitors / Multilayer Ceramic Capacitors MLCC - SMD / SMT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

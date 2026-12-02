@@ -1,0 +1,68 @@
+name: Library check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Audit against the part entry standards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tool self-tests
+        run: python -m unittest discover -s tools/tests
+
+      - name: Audit (fails only on problems that are not in the baseline)
+        run: python tools/fablib audit --baseline tools/audit_baseline.json
+
+      - name: Full audit report
+        if: always()
+        run: |
+          python tools/fablib audit --format md -o audit.md --no-fail
+          {
+            echo '## Library audit'
+            echo '```'
+            python tools/fablib audit --summary --no-fail
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-report
+          path: audit.md
+
+  render:
+    name: Load and render with KiCad 10
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:10.0
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Export every symbol and footprint as SVG
+        run: python3 tools/fablib render -o render
+
+      - name: Prove the JLCPCB design rules with KiCad's DRC
+        run: python3 tools/jlcstack check
+
+      - name: DRC every footprint against JLCPCB's rules (report)
+        run: python3 tools/jlcstack footprints --no-fail > render/footprint-drc.txt; tail -1 render/footprint-drc.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: library-previews
+          path: render/

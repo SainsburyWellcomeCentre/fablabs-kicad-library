@@ -1,7 +1,7 @@
 (footprint "WSON-12-EP"
-	(version 20241229)
+	(version 20260206)
 	(generator "pcbnew")
-	(generator_version "9.0")
+	(generator_version "10.0")
 	(layer "F.Cu")
 	(descr "WSON 12 Pin, 3x2mm")
 	(property "Reference" "REF**"
@@ -57,11 +57,12 @@
 		)
 	)
 	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
 	(fp_line
 		(start -1 1.6)
 		(end 1 1.6)
 		(stroke
-			(width 0.12)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -71,7 +72,7 @@
 		(start -0.55 -1.6)
 		(end 1 -1.6)
 		(stroke
-			(width 0.12)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -267,7 +268,7 @@
 		(uuid "3dfce01c-4511-45db-8752-1a347b9356fd")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/WSON-12-EP.stp"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/WSON-12-EP.step"
 		(offset
 			(xyz 0 0 0)
 		)

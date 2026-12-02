@@ -1,7 +1,7 @@
 (footprint "TSSOP-8"
-	(version 20241229)
+	(version 20260206)
 	(generator "pcbnew")
-	(generator_version "9.0")
+	(generator_version "10.0")
 	(layer "F.Cu")
 	(property "Reference" "REF**"
 		(at 0 -1.6 0)
@@ -52,11 +52,12 @@
 		)
 	)
 	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
 	(fp_line
 		(start -2.2 -1.5)
 		(end 2.2 -1.5)
 		(stroke
-			(width 0.127)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -66,7 +67,7 @@
 		(start -2.2 1.5)
 		(end 2.2 1.5)
 		(stroke
-			(width 0.127)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -208,7 +209,7 @@
 		(start -2.2 -1.5)
 		(end -2.2 1.5)
 		(stroke
-			(width 0.127)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -218,7 +219,7 @@
 		(start -2.2 -1.5)
 		(end 2.2 -1.5)
 		(stroke
-			(width 0.127)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -228,7 +229,7 @@
 		(start -2.2 1.5)
 		(end 2.2 1.5)
 		(stroke
-			(width 0.127)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -238,7 +239,7 @@
 		(start 2.2 -1.5)
 		(end 2.2 1.5)
 		(stroke
-			(width 0.127)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -325,7 +326,7 @@
 		(uuid "52516557-54f3-4d1a-b1e5-ddef9dae67de")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/INA240A4PWR.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/TSSOP-8.step"
 		(offset
 			(xyz 0 0 0)
 		)

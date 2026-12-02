@@ -79,7 +79,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Abracon LLC"
+		(property "Manufacturer" "Abracon"
 			(at 0 15.24 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -186,11 +186,11 @@
 				(start 1.778 -4.064)
 				(end 3.302 -1.016)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type default)
 				)
 				(fill
-					(type none)
+					(type background)
 				)
 			)
 			(polyline

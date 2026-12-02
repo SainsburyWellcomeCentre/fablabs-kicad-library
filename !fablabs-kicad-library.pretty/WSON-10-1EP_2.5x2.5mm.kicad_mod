@@ -1,7 +1,7 @@
 (footprint "WSON-10-1EP_2.5x2.5mm"
-	(version 20241229)
+	(version 20260206)
 	(generator "pcbnew")
-	(generator_version "9.0")
+	(generator_version "10.0")
 	(layer "F.Cu")
 	(descr "WSON 10 Pin, 2.5x2.5mm")
 	(tags "WSON NoLead")
@@ -54,11 +54,12 @@
 		)
 	)
 	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
 	(fp_line
 		(start -0.8 -1.385)
 		(end 1.36 -1.385)
 		(stroke
-			(width 0.12)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -68,7 +69,7 @@
 		(start 1.36 1.385)
 		(end -1.36 1.385)
 		(stroke
-			(width 0.12)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -337,7 +338,7 @@
 		(uuid "ea08b10c-75a4-4957-a72d-95fbd12c6c5a")
 	)
 	(embedded_fonts no)
-	(model "${KICAD9_3DMODEL_DIR}/Package_SON.3dshapes/WSON-10-1EP_2.5x2.5mm_P0.5mm_EP1.2x2mm.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/WSON-10-1EP_2.5x2.5mm.step"
 		(offset
 			(xyz 0 0 0)
 		)

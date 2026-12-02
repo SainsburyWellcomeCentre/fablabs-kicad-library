@@ -134,7 +134,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "EMI filter feedthrough capacitor feed through "
+		(property "ki_keywords" "EMI filter feedthrough capacitor feed through"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -1,7 +1,7 @@
 (footprint "SJ-3523"
-	(version 20241229)
+	(version 20260206)
 	(generator "pcbnew")
-	(generator_version "9.0")
+	(generator_version "10.0")
 	(layer "F.Cu")
 	(descr "Connector, 3.5mm Audio Jack, Stereo, Right Angle, SMD")
 	(tags "3.5mm audio cui horizontal jack stereo")
@@ -56,11 +56,12 @@
 		)
 	)
 	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
 	(fp_line
 		(start -3.1 -6.1)
 		(end -2.6 -6.1)
 		(stroke
-			(width 0.12)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -70,7 +71,7 @@
 		(start -3.1 -4.9)
 		(end -5.1 -4.9)
 		(stroke
-			(width 0.12)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -80,7 +81,7 @@
 		(start -3.1 -4.9)
 		(end -3.1 -6.1)
 		(stroke
-			(width 0.12)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -90,7 +91,7 @@
 		(start -3.1 -2.3)
 		(end -5.1 -2.3)
 		(stroke
-			(width 0.12)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -100,7 +101,7 @@
 		(start -3.1 4.2)
 		(end -3.1 -2.3)
 		(stroke
-			(width 0.12)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -110,7 +111,7 @@
 		(start -3.1 8.6)
 		(end -3.1 7.4)
 		(stroke
-			(width 0.12)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -120,7 +121,7 @@
 		(start -2.6 -8.6)
 		(end 2.6 -8.6)
 		(stroke
-			(width 0.12)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -130,7 +131,7 @@
 		(start -2.6 -6.1)
 		(end -2.6 -8.6)
 		(stroke
-			(width 0.12)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -140,7 +141,7 @@
 		(start 2.6 -8.6)
 		(end 2.6 -6.1)
 		(stroke
-			(width 0.12)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -150,7 +151,7 @@
 		(start 2.6 -6.1)
 		(end 3.1 -6.1)
 		(stroke
-			(width 0.12)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -160,7 +161,7 @@
 		(start 3.1 -6.1)
 		(end 3.1 -2.9)
 		(stroke
-			(width 0.12)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -170,7 +171,7 @@
 		(start 3.1 -0.3)
 		(end 3.1 8.6)
 		(stroke
-			(width 0.12)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -180,7 +181,7 @@
 		(start 3.1 8.6)
 		(end -3.1 8.6)
 		(stroke
-			(width 0.12)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")

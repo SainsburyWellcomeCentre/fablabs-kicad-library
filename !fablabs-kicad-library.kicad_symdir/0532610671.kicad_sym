@@ -22,7 +22,7 @@
 				)
 			)
 		)
-		(property "Value" "0532610371"
+		(property "Value" "0532610671"
 			(at 0 -5.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -33,7 +33,7 @@
 				)
 			)
 		)
-		(property "Footprint" "!fablabs-kicad-library:53261-0671"
+		(property "Footprint" "!fablabs-kicad-library:0532610671"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -44,7 +44,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/532/53261/532610371_sd.pdf?inline"
+		(property "Datasheet" "https://www.molex.com/content/dam/molex/molex-dot-com/products/automated/en-us/salesdrawingpdf/532/53261/532610671_sd.pdf?inline"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -55,7 +55,7 @@
 				)
 			)
 		)
-		(property "Description" "Connector, Wire-to-Board, PicoBlade, 3 Positions (1x6), Horizontal, SMD"
+		(property "Description" "Connector, Wire-to-Board, PicoBlade, 6 Positions (1x6), Horizontal, SMD"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -99,7 +99,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Part #" "C225115"
+		(property "JLCPCB Part #" "C17393620"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

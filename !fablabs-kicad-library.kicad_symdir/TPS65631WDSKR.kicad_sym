@@ -121,12 +121,23 @@
 				)
 			)
 		)
+		(property "JLCPCB PCBA Type" "Extended"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(symbol "TPS65631WDSKR_1_1"
 			(rectangle
 				(start 2.54 2.54)
 				(end 17.78 -15.24)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type solid)
 				)
 				(fill

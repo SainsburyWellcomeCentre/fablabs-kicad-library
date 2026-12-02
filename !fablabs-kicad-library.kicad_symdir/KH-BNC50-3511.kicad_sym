@@ -69,7 +69,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Shenzhen Kinghelm Elec"
+		(property "Manufacturer" "Kinghelm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -124,7 +124,7 @@
 				)
 			)
 		)
-		(property "ki_keywords" "BNC coaxial connector RF "
+		(property "ki_keywords" "BNC coaxial connector RF"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -58,7 +58,7 @@
 				)
 			)
 		)
-		(property "Symbol Version" "0.0.0"
+		(property "Part Version" "0.0.0"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -103,17 +103,6 @@
 			)
 		)
 		(property "JLCPCB Category" "Filters / Common Mode Filters"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Part Version" "0.0.0"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

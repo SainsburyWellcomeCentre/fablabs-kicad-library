@@ -36,7 +36,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25749"
 			(at 3.81 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47,7 +47,7 @@
 				)
 			)
 		)
-		(property "Description" "Resistor, 0402, 11k, ±1%, ±100ppm/℃, Thick Film Chip"
+		(property "Description" "Resistor, 0402, 11kΩ, ±1%, ±100ppm/℃, Thick Film"
 			(at 0 -2.794 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69,7 +69,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "UNI-ROYAL(Uniroyal Elec)"
+		(property "Manufacturer" "UNI-ROYAL"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102,7 +102,18 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" "0402"
+		(property "JLCPCB Category" "Resistors / Chip Resistor - Surface Mount"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "JLCPCB PCBA Type" "Extended"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -36,7 +36,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/02336ea48ea44ca18c72517dd3cb7b47.pdf?productCode=C19666"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -80,7 +80,7 @@
 				)
 			)
 		)
-		(property "MFR.Part #" " CL10A475KO8NNNC"
+		(property "MFR.Part #" "CL10A475KO8NNNC"
 			(at 0.254 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102,7 +102,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" "Capacitors / Multilayer Ceramic Capacitors MLCC - SMD/SMT"
+		(property "JLCPCB Category" "Capacitors / Multilayer Ceramic Capacitors MLCC - SMD / SMT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

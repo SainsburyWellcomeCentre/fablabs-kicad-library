@@ -46,7 +46,7 @@
 				)
 			)
 		)
-		(property "Description" "Capacitor, Aluminium Electrolytic, THT 6.3D x 11H x 2.5P, 47u, 50V, ±20%"
+		(property "Description" "Capacitor, Aluminium Electrolytic, 插件 D6.3xL11mm, 47uF, 50V, ±20%"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -101,7 +101,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" "Capacitors"
+		(property "JLCPCB Category" "Capacitors / Aluminum Electrolytic Capacitors - Leaded"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

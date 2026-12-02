@@ -106,7 +106,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" "Power Management (PMIC) / DC-DC Converters "
+		(property "JLCPCB Category" "Power Management (PMIC) / DC-DC Converters"
 			(at -1.27 7.62 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -133,7 +133,7 @@
 				(start 2.54 2.54)
 				(end 17.78 -7.62)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type solid)
 				)
 				(fill

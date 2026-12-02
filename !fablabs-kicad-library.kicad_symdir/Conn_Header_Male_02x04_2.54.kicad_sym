@@ -44,7 +44,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/50ec9710cee52ae98bff43fbb8887c5b.pdf?productCode=C492421"
 			(at 5.08 -2.54 0)
 			(show_name no)
 			(do_not_autoplace no)

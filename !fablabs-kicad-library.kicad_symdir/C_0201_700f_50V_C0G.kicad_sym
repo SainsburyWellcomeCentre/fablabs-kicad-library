@@ -36,7 +36,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/a4d1e2744bd5d44ba57842651a3fd598.pdf?productCode=C237538"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47,7 +47,7 @@
 				)
 			)
 		)
-		(property "Description" "Capacitor, MLCC, 0201, 700fF, 50V, C0G, ±10%"
+		(property "Description" "Capacitor, MLCC, 0201, 0.7pF, 50V, C0G"
 			(at 0 -10.922 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -69,7 +69,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Murata Electronics"
+		(property "Manufacturer" "Murata"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102,7 +102,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" "Capacitors / Multilayer Ceramic Capacitors MLCC - SMD/SMT"
+		(property "JLCPCB Category" "Capacitors / Multilayer Ceramic Capacitors MLCC - SMD / SMT"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

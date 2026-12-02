@@ -70,7 +70,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Vishay Intertech"
+		(property "Manufacturer" "Vishay"
 			(at -1.016 -7.874 0)
 			(show_name no)
 			(do_not_autoplace no)

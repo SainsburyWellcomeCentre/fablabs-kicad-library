@@ -1,7 +1,7 @@
 (footprint "EPC2361"
-	(version 20241229)
+	(version 20260206)
 	(generator "pcbnew")
-	(generator_version "9.0")
+	(generator_version "10.0")
 	(layer "F.Cu")
 	(tags "EPC2302 ")
 	(property "Reference" "REF**"
@@ -55,6 +55,7 @@
 		)
 	)
 	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
 	(fp_line
 		(start -1.8 -2.7)
 		(end -1.8 2.7)
@@ -179,7 +180,7 @@
 		(start -1.4986 -2.5019)
 		(end -1.4986 2.5019)
 		(stroke
-			(width 0.0254)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -189,7 +190,7 @@
 		(start -1.4986 -1.2319)
 		(end -0.2286 -2.5019)
 		(stroke
-			(width 0.0254)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -199,7 +200,7 @@
 		(start -1.4986 2.5019)
 		(end 1.4986 2.5019)
 		(stroke
-			(width 0.0254)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -209,7 +210,7 @@
 		(start 1.4986 -2.5019)
 		(end -1.4986 -2.5019)
 		(stroke
-			(width 0.0254)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -219,23 +220,11 @@
 		(start 1.4986 2.5019)
 		(end 1.4986 -2.5019)
 		(stroke
-			(width 0.0254)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
 		(uuid "fc4a7a01-3caf-4990-824a-6d827db7a5b5")
-	)
-	(fp_text user "*"
-		(at 2.3876 -2.171 0)
-		(unlocked yes)
-		(layer "F.Fab")
-		(uuid "1cb4fbe3-46d1-4557-9afa-676ce8bf9636")
-		(effects
-			(font
-				(size 1 1)
-				(thickness 0.15)
-			)
-		)
 	)
 	(fp_text user "${REFERENCE}"
 		(at 0 0 0)
@@ -252,12 +241,24 @@
 	)
 	(fp_text user "*"
 		(at 2.3876 -2.171 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(uuid "1cb4fbe3-46d1-4557-9afa-676ce8bf9636")
+		(effects
+			(font
+				(size 0.1 0.1)
+				(thickness 0.015)
+			)
+		)
+	)
+	(fp_text user "*"
+		(at 2.3876 -2.171 0)
 		(layer "F.Fab")
 		(uuid "8eff8acf-ee2d-46a2-9f45-64011599d3ad")
 		(effects
 			(font
-				(size 1 1)
-				(thickness 0.15)
+				(size 0.1 0.1)
+				(thickness 0.015)
 			)
 		)
 	)

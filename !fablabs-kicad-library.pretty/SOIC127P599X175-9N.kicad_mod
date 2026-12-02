@@ -1,7 +1,7 @@
 (footprint "SOIC127P599X175-9N"
-	(version 20241229)
+	(version 20260206)
 	(generator "pcbnew")
-	(generator_version "9.0")
+	(generator_version "10.0")
 	(layer "F.Cu")
 	(property "Reference" "REF**"
 		(at 0 -2.7 0)
@@ -52,11 +52,12 @@
 		)
 	)
 	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
 	(fp_line
 		(start -1.95 -2.525)
 		(end 1.95 -2.525)
 		(stroke
-			(width 0.127)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -66,7 +67,7 @@
 		(start -1.95 2.525)
 		(end 1.95 2.525)
 		(stroke
-			(width 0.127)
+			(width 0.15)
 			(type solid)
 		)
 		(layer "F.SilkS")
@@ -188,7 +189,7 @@
 		(start -1.95 -2.45)
 		(end -1.95 2.45)
 		(stroke
-			(width 0.12)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -198,7 +199,7 @@
 		(start -1.95 -2.45)
 		(end 1.95 -2.45)
 		(stroke
-			(width 0.12)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -208,7 +209,7 @@
 		(start -1.95 2.45)
 		(end 1.95 2.45)
 		(stroke
-			(width 0.12)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -218,7 +219,7 @@
 		(start 1.95 -2.45)
 		(end 1.95 2.45)
 		(stroke
-			(width 0.12)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -368,7 +369,7 @@
 		(uuid "5489bc42-f2c6-4859-9e0b-55a6de941393")
 	)
 	(embedded_fonts no)
-	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/TB67H450FNG_EL.step"
+	(model "${FABLABS_KICAD_LIBRARY}/!fablabs-kicad-library.3dshapes/SOIC127P599X175-9N.step"
 		(offset
 			(xyz 0 0 0)
 		)

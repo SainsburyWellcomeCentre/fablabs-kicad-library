@@ -37,7 +37,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/8a01bcb185250c18a98ff8f87cb424fa.pdf?productCode=C340355"
 			(at 3.81 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -48,7 +48,7 @@
 				)
 			)
 		)
-		(property "Description" "Inductor, SMD 2.5mm x 2mm, 10u, 620mA, Shielded"
+		(property "Description" "Inductor, SMD 2.5x2mm, 10uH, 620mA"
 			(at 0 -3.556 0)
 			(show_name no)
 			(do_not_autoplace no)

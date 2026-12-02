@@ -65,6 +65,17 @@
 				)
 			)
 		)
+		(property "Part Version" "0.0.0"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Manufacturer" "Diodes Incorporated"
 			(at 4.064 -18.796 0)
 			(show_name no)
@@ -125,7 +136,7 @@
 				(start 2.54 2.54)
 				(end 17.78 -7.62)
 				(stroke
-					(width 0)
+					(width 0.254)
 					(type solid)
 				)
 				(fill

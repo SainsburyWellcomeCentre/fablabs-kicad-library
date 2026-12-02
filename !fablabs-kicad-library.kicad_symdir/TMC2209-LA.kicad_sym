@@ -75,7 +75,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "TRINAMIC Motion Control GmbH"
+		(property "Manufacturer" "Analog Devices"
 			(at 15.24 -27.94 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -108,7 +108,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" "Motor Driver ICs  /  Stepper Motor Driver"
+		(property "JLCPCB Category" "Motor Driver ICs / Stepper Motor Driver"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

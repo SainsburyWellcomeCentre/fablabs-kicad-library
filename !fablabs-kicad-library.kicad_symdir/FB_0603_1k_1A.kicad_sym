@@ -46,7 +46,7 @@
 				)
 			)
 		)
-		(property "Description" "Ferrite bead, 0603, 1k@100MHz, 200mΩ@DC, 1A, ±25%"
+		(property "Description" "Ferrite Bead, 0603, 1kΩ@100MHz, 1A"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -68,7 +68,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Murata Electronics"
+		(property "Manufacturer" "Murata"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

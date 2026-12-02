@@ -59,7 +59,7 @@
 				)
 			)
 		)
-		(property "Description" "Op-Amp, Single, SOIC-8, 50MHz, Rail-to-Rail, 2.2V~5.5V"
+		(property "Description" "Op-Amp, Dual, SOIC-8, 50MHz, Rail-to-Rail, 2.2V~5.5V"
 			(at 0 -9.652 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -114,7 +114,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" "Amplifiers/Comparators / Operational Amplifier"
+		(property "JLCPCB Category" "Amplifiers / Comparators / Operational Amplifier"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

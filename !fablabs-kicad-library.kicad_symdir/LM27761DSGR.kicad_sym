@@ -88,7 +88,7 @@
 				)
 			)
 		)
-		(property "MFR.Part # " "LM27761DSGR"
+		(property "MFR.Part #" "LM27761DSGR"
 			(at 0 -27.686 0)
 			(show_name no)
 			(do_not_autoplace no)

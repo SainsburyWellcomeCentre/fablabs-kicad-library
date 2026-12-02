@@ -36,7 +36,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25794"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -47,7 +47,7 @@
 				)
 			)
 		)
-		(property "Description" "Resistor 51kΩ ±1% ±100ppm/℃ 0402 Thick Film Chip"
+		(property "Description" "Resistor, 0402, 51kΩ, ±1%, ±100ppm/℃, Thick Film"
 			(at 0.508 -7.366 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -58,7 +58,18 @@
 				)
 			)
 		)
-		(property "Manufacturer" "UNI-ROYAL(Uniroyal Elec)"
+		(property "Part Version" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
 			(at 2.286 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -91,7 +102,7 @@
 				)
 			)
 		)
-		(property "Part Version" ""
+		(property "JLCPCB Category" "Resistors / Chip Resistor - Surface Mount"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -102,7 +113,7 @@
 				)
 			)
 		)
-		(property "JLCPCB Category" ""
+		(property "JLCPCB PCBA Type" "Basic"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

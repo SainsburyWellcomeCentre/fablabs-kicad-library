@@ -44,7 +44,7 @@
 				)
 			)
 		)
-		(property "Datasheet" ""
+		(property "Datasheet" "https://datasheet.lcsc.com/datasheet/pdf/1f53812cd2826948b4cc9f7974ede882.pdf?productCode=C492431"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -56,6 +56,17 @@
 			)
 		)
 		(property "Description" "Connector, Pin Header, 2x3 (6 position), 2.54mm pitch, Right Angle"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Part Version" "0.0.0"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -89,17 +100,6 @@
 			)
 		)
 		(property "JLCPCB Part #" "C492431"
-			(at 0 0 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(hide yes)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Part Version" "0.0.0"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
