@@ -61,8 +61,7 @@
       "POT_3266W"
     ],
     "model-path": [
-      "853-004-213R00Y",
-      "S3B-ZR-SM4A-TF_LF_SN"
+      "853-004-213R00Y"
     ],
     "model-unused": [
       "CAP-SMD_BD6.3-L6.6-W6.6-LS7.3-FD.step",
@@ -99,15 +98,8 @@
       "J_TerminalSocket_01x08_3.81_RA",
       "SN74LVC2G86DCUR"
     ],
-    "sym-datasheet-url": [
-      "TMC4671-LA"
-    ],
     "sym-derived-name": [
       "L_SMD4x4_100u_260m"
-    ],
-    "sym-description-template": [
-      "C_AE_SMD18x17_680u_63V",
-      "L_SMD4x4_10u_1.5A"
     ],
     "sym-designator-category": [
       "ABM8-272-T3_C20625731",
@@ -127,7 +119,6 @@
       "AP62200TWU-7",
       "AS5600-ASOT",
       "ASE-8.000MHZ-LC-T",
-      "C_AE_SMD18x17_680u_63V",
       "C_AE_SMD6.3x7.7_47u_50v",
       "C_AE_SMD8x10_100u_50V",
       "C_AE_THT6.3x11_47u_50V",
@@ -145,7 +136,6 @@
       "J_DB15_RCPT_RA",
       "J_PinSocket_02x04_2.54",
       "J_TerminalSocket_01x08_3.81_RA",
-      "L_SMD4x4_10u_1.5A",
       "LMZM23601V3SILR",
       "LMZM23601V5SILR",
       "NCV4266-2CST50T3G",
@@ -167,15 +157,11 @@
       "TB67H450FNG_EL",
       "THVD1450D",
       "TLV9064IDR",
-      "TMC4671-LA",
       "TPS54302DDCR",
       "TPS65631WDSKR",
       "TYPE-C16PIN2MD_073",
       "USBLC6-2P6",
       "W25Q64JVXGIQ"
-    ],
-    "sym-footprint-external": [
-      "TMC4671-LA"
     ],
     "sym-graphic-stroke": [
       "!C",
@@ -185,8 +171,7 @@
       "5-1814400-2",
       "74LV1T87",
       "ABM8-272-T3_C20625731",
-      "SN74LVC2G86DCUR",
-      "TMC4671-LA"
+      "SN74LVC2G86DCUR"
     ],
     "sym-name-mpn": [
       "504208-2410",
@@ -206,13 +191,11 @@
     "sym-pin-type": [
       "PZ254R-12-6P",
       "S3B-ZR-SM4A-TF_LF_SN",
-      "STUSB4500QTR",
-      "TMC4671-LA"
+      "STUSB4500QTR"
     ],
     "sym-text-size": [
       "ABM8-272-T3_C20625731",
-      "INA240AxPW",
-      "TMC4671-LA"
+      "INA240AxPW"
     ]
   }
 }

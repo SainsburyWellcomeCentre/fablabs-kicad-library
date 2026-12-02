@@ -126,7 +126,7 @@ A derived part replaces every `{…}` with the real value: `Resistor, 0603, 10k�
 | Item | Standard |
 |---|---|
 | Format | KiCad 10 (re-save in the KiCad 10 Footprint Editor) |
-| Silkscreen lines | 0.12 mm, kept clear of pads |
+| Silkscreen lines | 0.15 mm (JLCPCB's minimum), at least 0.15 mm from pads |
 | Fab lines | 0.10 mm, outline of the component body |
 | Courtyard | 0.05 mm lines; 0.25 mm clearance around body and pads (0.15 mm for 0402 and smaller) |
 | `Reference` (REF**) | F.SilkS, 1.0 × 1.0 mm, 0.15 mm thick |

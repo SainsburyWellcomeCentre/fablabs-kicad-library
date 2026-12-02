@@ -160,7 +160,7 @@ box_designators = ["U", "J"]
 "YXC" = ["YXC Crystal Oscillators"]
 
 [footprint.style]
-silk_width = 0.12
+silk_width = 0.15               # JLCPCB minimum silkscreen line width
 fab_width = 0.10
 courtyard_width = 0.05
 reference_size = 1.0             # REF** on F.SilkS: height/width (mm)
