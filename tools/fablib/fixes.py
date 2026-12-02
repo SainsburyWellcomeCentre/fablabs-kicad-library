@@ -110,6 +110,19 @@ def fix_pcba_type(lib: Library, s: Symbol) -> list[str]:
     return []
 
 
+@fixer("sym-manufacturer-alias", "symbol")
+def fix_manufacturer(lib: Library, s: Symbol) -> list[str]:
+    node = s.field_node("Manufacturer")
+    if node is None:
+        return []
+    v = node.value(1, "")
+    canon = lib.canonical_manufacturer(v.strip())
+    if v.strip() and canon and canon != v:
+        node.set_value(1, canon, string=True)
+        return [f"Manufacturer {v!r} -> {canon!r}"]
+    return []
+
+
 @fixer("sym-category-format", "symbol")
 def fix_category(lib: Library, s: Symbol) -> list[str]:
     node = s.field_node("JLCPCB Category")

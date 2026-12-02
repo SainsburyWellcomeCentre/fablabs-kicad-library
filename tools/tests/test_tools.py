@@ -16,7 +16,7 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(TOOLS))
 
-from fablib import cli, create, csvio, enrich, relink, rules  # noqa: E402
+from fablib import cli, create, csvio, enrich, fixes, relink, rules  # noqa: E402
 from fablib.jlc import JLC, Part, build_description, dielectric, parse_si, passive_name, rkm, volts_code  # noqa: E402
 from fablib.rules import Library  # noqa: E402
 
@@ -188,6 +188,39 @@ class TestEnrich(LibTestCase):
     def test_same_mpn_ignores_leading_zeros(self):
         self.assertTrue(enrich.same_mpn("0532610371", "532610371"))
         self.assertFalse(enrich.same_mpn("0532610671", "A1251WR-S-6P"))
+
+
+class TestManufacturers(LibTestCase):
+    def test_lookup_ignores_case_and_punctuation(self):
+        self.assertEqual(self.lib.canonical_manufacturer("TI"), "Texas Instruments")
+        self.assertEqual(self.lib.canonical_manufacturer("UNI-ROYAL(Uniroyal Elec)"), "UNI-ROYAL")
+        self.assertEqual(self.lib.canonical_manufacturer("murata electronics"), "Murata")
+        self.assertEqual(self.lib.canonical_manufacturer("Texas Instruments"), "Texas Instruments")
+        self.assertIsNone(self.lib.canonical_manufacturer("Acme Widgets"))
+
+    def test_fix_rewrites_aliases_and_audit_flags_unknown_names(self):
+        s1, s2 = [s for s in self.lib.symbols.values() if s.extends == "!R"][:2]
+        enrich.set_field(self.lib, s1, "Manufacturer", "muRata")
+        enrich.set_field(self.lib, s2, "Manufacturer", "Acme Widgets")
+        s1.save()
+        s2.save()
+        lib = self.reload()
+        flagged = {(i.rule, i.item) for i in rules.run(lib)}
+        self.assertIn(("sym-manufacturer-alias", s1.name), flagged)
+        self.assertIn(("sym-manufacturer-unknown", s2.name), flagged)
+        fixes.apply(lib, ["sym-manufacturer-alias"], None, write=True)
+        self.assertEqual(self.reload().symbols[s1.name].field("Manufacturer"), "Murata")
+
+    def test_enrich_fills_canonical_name(self):
+        s = next(s for s in self.lib.symbols.values() if s.extends == "!R")
+        enrich.set_field(self.lib, s, "JLCPCB Part #", "C25804")
+        enrich.set_field(self.lib, s, "MFR.Part #", "0603WAF1002T5E")
+        enrich.set_field(self.lib, s, "Manufacturer", "")
+        s.save()
+        client = JLC(self.root / ".cache", opener=fake_opener({"wmsc.lcsc.com": LCSC_C25804,
+                                                                "search=C25804": JLCSEARCH_C25804}))
+        enrich.enrich(self.reload(), client, only=lambda n: n == s.name, write=True)
+        self.assertEqual(self.reload().symbols[s.name].field("Manufacturer"), "UNI-ROYAL")
 
 
 class TestNewPassive(LibTestCase):

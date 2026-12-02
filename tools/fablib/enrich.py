@@ -155,7 +155,9 @@ def enrich_symbol(lib: Library, s: Symbol, client: JLC, overwrite: set[str]) -> 
         ed.set("MFR.Part #", part.mpn)
 
     # -- plain data ---------------------------------------------------------------
-    ed.consider("manufacturer", part.manufacturer, _same_maker, level="notes")
+    maker = lib.canonical_manufacturer(part.manufacturer) or part.manufacturer
+    ed.consider("manufacturer", maker,
+                lambda a, b: (lib.canonical_manufacturer(a) or a) == b or _same_maker(a, b), level="notes")
     ed.consider("datasheet", part.datasheet, lambda a, b: True)       # only fill when empty
     if not part.category.lower().startswith(VAGUE_CATEGORIES):
         ed.consider("category", part.category, lambda a, b: a == b, upgrade=_category_upgrade)

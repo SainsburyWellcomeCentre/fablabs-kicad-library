@@ -76,6 +76,15 @@ class Library:
         except ValueError:
             return str(path)
 
+    def canonical_manufacturer(self, name: str) -> str | None:
+        """The standard spelling of a manufacturer ([manufacturers] in the rules), or None if unknown."""
+        if not hasattr(self, "_makers"):
+            self._makers = {}
+            for canon, aliases in self.cfg.get("manufacturers", {}).items():
+                for n in (canon, *aliases):
+                    self._makers[re.sub(r"[^a-z0-9]", "", n.lower())] = canon
+        return self._makers.get(re.sub(r"[^a-z0-9]", "", (name or "").lower()))
+
     def is_orderable(self, s: Symbol) -> bool:
         return not (s.is_base or s.is_power or s.name in self.cfg["symbol"]["style"]["power_symbols"])
 
@@ -394,6 +403,23 @@ def _(lib):
             continue
         if not sanitize_name(mpn).startswith(sanitize_name(s.name)):
             yield s.name, f"MFR.Part # = {mpn!r}", _p(lib, s)
+
+
+@rule("sym-manufacturer-alias", "warn", "symbol", "Manufacturer not spelled the standard way", fixable=True)
+def _(lib):
+    for s in _syms(lib):
+        m = (s.field("Manufacturer") or "").strip()
+        canon = lib.canonical_manufacturer(m)
+        if m and canon and canon != m:
+            yield s.name, f"{m!r} -> {canon!r}", _p(lib, s)
+
+
+@rule("sym-manufacturer-unknown", "info", "symbol", "Manufacturer not in [manufacturers] - add it to the rules")
+def _(lib):
+    for s in _syms(lib):
+        m = (s.field("Manufacturer") or "").strip()
+        if m and lib.canonical_manufacturer(m) is None:
+            yield s.name, repr(m), _p(lib, s)
 
 
 @rule("sym-footprint-external", "error", "symbol", "Footprint is not from this library")

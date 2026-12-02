@@ -163,7 +163,7 @@ def build_symbol(lib: Library, p: Plan) -> Symbol:
         "Datasheet": p.part.datasheet,
         "Description": p.description,
         "Part Version": NEW_PART_VERSION,
-        "Manufacturer": p.part.manufacturer,
+        "Manufacturer": lib.canonical_manufacturer(p.part.manufacturer) or p.part.manufacturer,
         "MFR.Part #": p.part.mpn,
         "JLCPCB Part #": p.part.code,
         "JLCPCB Category": p.part.category,

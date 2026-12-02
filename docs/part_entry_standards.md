@@ -63,7 +63,7 @@ Every symbol has exactly these fields, **in this order**:
 | 4 | `Datasheet` | `https://` link to the manufacturer's datasheet (or the LCSC one), hidden | |
 | 5 | `Description` | Filled-in copy of the base symbol's template, see below | `Resistor, 0603, 10kΩ, ±1%, ±100ppm/℃, Thick Film` |
 | 6 | `Part Version` | `MAJOR.MINOR.PATCH`, see below | `1.0.0` |
-| 7 | `Manufacturer` | As LCSC lists it | `UNI-ROYAL(Uniroyal Elec)` |
+| 7 | `Manufacturer` | The manufacturer's own name, spelled as in `[manufacturers]` in `tools/library_rules.toml` (add new makers there) | `UNI-ROYAL`, `Texas Instruments`, `Murata` |
 | 8 | `MFR.Part #` | Exact, full orderable MPN | `0603WAF1002T5E` |
 | 9 | `JLCPCB Part #` | LCSC/JLC number, `C` + digits | `C25804` |
 | 10 | `JLCPCB Category` | JLC category path, written `Top / Sub` (one space either side of each `/`) | `Resistors / Chip Resistor - Surface Mount` |
