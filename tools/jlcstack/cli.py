@@ -221,7 +221,9 @@ def build_parser() -> argparse.ArgumentParser:
     f.add_argument("--type", nargs="+", metavar="TYPE", help="only these violation types (prefix, e.g. silk)")
     f.add_argument("--no-fail", action="store_true", help="exit 0 even if errors are found (reports)")
     opts(f)
-    f.set_defaults(func=cmd_footprints)
+    # "Can JLC make this footprint?" is a question about JLC's absolute limits; --profile standard
+    # also flags values below JLC's recommendations.
+    f.set_defaults(func=cmd_footprints, profile="minimum")
     return p
 
 

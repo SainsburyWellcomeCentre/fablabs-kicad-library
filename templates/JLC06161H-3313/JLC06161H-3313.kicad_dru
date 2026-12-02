@@ -17,8 +17,9 @@
 	(constraint hole_clearance (min 0.35mm))
 	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'"))
 
+# JLC: 0.2 mm, less 0.005 mm because KiCad measures round pads as polygons
 (rule "JLC: PTH annular ring"
-	(constraint annular_width (min 0.2mm))
+	(constraint annular_width (min 0.195mm))
 	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'"))
 
 (rule "JLC: PTH drill size"

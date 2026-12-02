@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from .model import Footprint, Symbol, _f
+from .model import Footprint, Symbol, _f, _hidden
 from .rules import Library, _box_body, is_ki_field, normalize_category
 from .sexpr import Q, SList, build, fmt_num
 
@@ -252,47 +252,6 @@ def fix_fp_widths(lib: Library, fp: Footprint) -> list[str]:
     return [f"{k} line width -> {fmt_num(want[k])} ({v} lines)" for k, v in normalise_widths(lib, fp.node).items()]
 
 
-def _points(n: SList) -> list[tuple[float, float]]:
-    pts = []
-    for key in ("start", "end", "mid", "center"):
-        c = n.first(key)
-        if c is not None:
-            pts.append((_f(c.value(0)), _f(c.value(1))))
-    if n.head == "fp_circle" and n.first("center") is not None and n.first("end") is not None:
-        cx, cy = _f(n.first("center").value(0)), _f(n.first("center").value(1))
-        r = ((pts[-1][0] - cx) ** 2 + (pts[-1][1] - cy) ** 2) ** 0.5 if pts else 0
-        pts += [(cx - r, cy - r), (cx + r, cy + r)]
-    poly = n.first("pts")
-    if poly is not None:
-        pts += [(_f(xy.value(0)), _f(xy.value(1))) for xy in poly.lists("xy")]
-    return pts
-
-
-def body_size(fp: Footprint) -> tuple[float, float] | None:
-    """Width/height of the Fab-layer outline (falls back to the courtyard)."""
-    for suffix in ("Fab", "CrtYd"):
-        pts = []
-        for n in fp.node.lists():
-            if n.head in ("fp_line", "fp_rect", "fp_circle", "fp_arc", "fp_poly") and (n.get("layer") or "").endswith(suffix):
-                pts += _points(n)
-        if pts:
-            xs, ys = [p[0] for p in pts], [p[1] for p in pts]
-            return max(xs) - min(xs), max(ys) - min(ys)
-    return None
-
-
-def fab_text_height(lib: Library, fp: Footprint) -> float:
-    st = lib.cfg["footprint"]["style"]
-    size = body_size(fp)
-    if not size or min(size) <= 0:
-        return st["fab_text_max"]
-    w, h = size
-    long_side, short_side = max(w, h), min(w, h)
-    # fit ~3 characters along the long side, and no taller than 70 % of the short side
-    ht = min(long_side / 2.5, short_side * 0.7)
-    return round(min(max(ht, st["min_text_height"]), st["fab_text_max"]), 2)
-
-
 def _set_font(node: SList, h: float, th: float) -> bool:
     eff = node.first("effects")
     font = eff.first("font") if eff is not None else None
@@ -313,22 +272,33 @@ def _set_font(node: SList, h: float, th: float) -> bool:
 
 @fixer("fp-text-size", "footprint")
 def fix_fp_text_size(lib: Library, fp: Footprint) -> list[str]:
-    mn = lib.cfg["footprint"]["style"]["min_text_height"]
+    """Visible Fab text -> fab_text_size / fab_text_thickness; other text below min_text_height -> min."""
+    st = lib.cfg["footprint"]["style"]
     changes = []
-    h = None
     for n in fp.node.lists():
         if n.head not in ("property", "fp_text"):
             continue
         eff = n.first("effects")
         font = eff.first("font") if eff is not None else None
         size = font.first("size") if font is not None else None
-        if size is None or _f(size.value(0)) >= mn - 1e-4:
+        if size is None:
             continue
-        if h is None:
-            h = fab_text_height(lib, fp)
-        old = size.value(0)
-        if _set_font(n, h, round(h * 0.15, 3)):
-            changes.append(f"{n.value(0) if n.head == 'property' else n.value(1)} text {old} -> {fmt_num(h)} mm")
+        label = n.value(0) if n.head == "property" else n.value(1)
+        old = f"{size.value(0)}/{font.get('thickness', default='default')}"
+        if (n.get("layer") or "").endswith("Fab"):
+            if _hidden(n):
+                continue
+            h, th = st["fab_text_size"], st["fab_text_thickness"]
+            changed = _set_font(n, h, th)
+            if font.first("thickness") is None:
+                font.insert(len(font.items), build(["thickness", th]), depth=3)
+                changed = True
+            if changed:
+                changes.append(f"{label} Fab text {old} -> {fmt_num(h)}/{fmt_num(th)} mm")
+        elif _f(size.value(0)) < st["min_text_height"] - 1e-4:
+            h = st["min_text_height"]
+            if _set_font(n, h, round(h * 0.15, 3)):
+                changes.append(f"{label} text {old} -> {fmt_num(h)} mm")
     return changes
 
 

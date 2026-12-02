@@ -10,6 +10,9 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = REPO_ROOT / "jlcpcb"
 
 PROFILES = ("standard", "minimum")
+# KiCad turns arcs and circles into polygons within the board's max_error (0.005 mm in our projects), so a
+# round pad whose ring is exactly at a limit measures up to this much under it.
+ARC_ALLOWANCE = 0.005
 FINISHES = {  # our name -> KiCad copper_finish
     "HASL": "HAL SnPb", "LeadFree-HASL": "HAL lead-free", "ENIG": "ENIG", "OSP": "OSP",
 }
@@ -150,7 +153,8 @@ def rules_for(d: Data, s: Stackup, o: Options) -> Rules:
         DruRule("JLC: pad to pad", "clearance", cl["smd_pad_to_pad"], condition=pad_pad,
                 why="different-net pads"),
         DruRule("JLC: PTH hole to copper", "hole_clearance", pth_to_track, condition=pth_pad),
-        DruRule("JLC: PTH annular ring", "annular_width", annular, condition=pth_pad),
+        DruRule("JLC: PTH annular ring", "annular_width", round(annular - ARC_ALLOWANCE, 4), condition=pth_pad,
+                why=f"JLC: {annular} mm, less {ARC_ALLOWANCE} mm because KiCad measures round pads as polygons"),
         DruRule("JLC: PTH drill size", "hole_size", pth["min_drill"], pth["max_drill"], condition=pth_pad),
         DruRule("JLC: NPTH drill size", "hole_size", c["npth"]["min_drill"],
                 condition="A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'"),

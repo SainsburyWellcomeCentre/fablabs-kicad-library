@@ -168,6 +168,25 @@ class TestFix(unittest.TestCase):
             self.assertEqual(fixes.fix_field_order(lib, s), [])
             self.assertEqual([f.name for f in s.fields], names)
 
+    def test_fab_text_is_fixed_size_and_hidden_fields_are_left_alone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            lib = copy_library(Path(tmp))
+            fp = lib.footprints["R_0603_1608M"]
+            fab = [n for n in fp.node.lists("property") if (n.get("layer") or "").endswith("Fab")]
+            shown = next(n for n in fab if not model._hidden(n))
+            hidden = next(n for n in fab if model._hidden(n))
+            for n in (shown, hidden):
+                n.first("effects").first("font").first("size").set_value(0, 0.8)
+                n.first("effects").first("font").first("size").set_value(1, 0.8)
+            fp.save()
+            lib = Library(Path(tmp))
+            self.assertIn("R_0603_1608M", {i.item for i in rules.run(lib) if i.rule == "fp-text-size"})
+            fixes.apply(lib, ["fp-text-size"], lambda n: n == "R_0603_1608M", write=True)
+            fp = Library(Path(tmp)).footprints["R_0603_1608M"]
+            texts = {t.name: t for t in fp.texts if t.layer.endswith("Fab")}
+            self.assertEqual(texts[shown.value(0)].font, (0.1, 0.1, 0.015))
+            self.assertEqual(texts[hidden.value(0)].font[:2], (0.8, 0.8))
+
     def test_dry_run_writes_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
             plant_defects(copy_library(Path(tmp)))

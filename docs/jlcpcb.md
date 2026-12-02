@@ -81,7 +81,8 @@ python tools/jlcstack apply myboard.kicad_pro JLC04161H-1080 --profile minimum -
 ## Checking the library's footprints
 
 ```powershell
-python tools/jlcstack footprints                    # every footprint, DRC'd against JLC-2L-1.6mm standard rules
+python tools/jlcstack footprints                    # every footprint against JLC's absolute limits (2-layer)
+python tools/jlcstack footprints --profile standard # ... and JLC's recommended values
 python tools/jlcstack footprints --only 'SOT-23*' --type silk annular
 ```
 

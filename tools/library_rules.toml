@@ -161,12 +161,14 @@ box_designators = ["U", "J"]
 
 [footprint.style]
 silk_width = 0.15               # JLCPCB minimum silkscreen line width
-fab_width = 0.10
+# Fab layers are documentation only (viewed on screen, never manufactured), so they are drawn fine.
+fab_width = 0.01
 courtyard_width = 0.05
 reference_size = 1.0             # REF** on F.SilkS: height/width (mm)
 reference_thickness = 0.15
-min_text_height = 0.25           # any text smaller than this is unreadable
-fab_text_max = 1.0               # Fab-layer text is scaled to the body, between min_text_height and this
+fab_text_size = 0.1              # visible Fab-layer text (Value, ${REFERENCE}): height = width (mm)
+fab_text_thickness = 0.015
+min_text_height = 0.25           # text on any other layer smaller than this is unreadable
 allowed_attrs = ["smd", "through_hole"]
 
 [models]

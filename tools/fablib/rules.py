@@ -585,14 +585,30 @@ def _(lib):
             yield fp.name, ", ".join(f"{k} x{n}" for k, n in bad.most_common()), _p(lib, fp)
 
 
-@rule("fp-text-size", "warn", "footprint", "Text smaller than 0.25 mm", fixable=True)
+def fab_text_wrong(st: dict, font: tuple | None) -> bool:
+    """Visible Fab text must be exactly fab_text_size (h = w) and fab_text_thickness."""
+    if not font:
+        return False
+    h, w, th = font
+    return (abs(h - st["fab_text_size"]) > 1e-4 or abs(w - st["fab_text_size"]) > 1e-4
+            or th is None or abs(th - st["fab_text_thickness"]) > 1e-4)
+
+
+@rule("fp-text-size", "warn", "footprint",
+      "Text size: visible Fab text not 0.1 mm / 0.015 mm, or other text under 0.25 mm", fixable=True)
 def _(lib):
-    mn = lib.cfg["footprint"]["style"]["min_text_height"]
+    st = lib.cfg["footprint"]["style"]
     for fp in _fps(lib):
-        small = [f"{t.name if t.kind == 'property' else t.text} {t.font[0]:g}mm"
-                 for t in fp.texts if t.font and t.font[0] < mn - 1e-4]
-        if small:
-            yield fp.name, ", ".join(small), _p(lib, fp)
+        bad = []
+        for t in fp.texts:
+            label = t.name if t.kind == "property" else t.text
+            if t.layer.endswith("Fab"):
+                if not t.hidden and fab_text_wrong(st, t.font):
+                    bad.append(f"{label} {t.font[0]:g}mm/{t.font[2] if t.font[2] is not None else 'default'}")
+            elif t.font and t.font[0] < st["min_text_height"] - 1e-4:
+                bad.append(f"{label} {t.font[0]:g}mm")
+        if bad:
+            yield fp.name, ", ".join(bad), _p(lib, fp)
 
 
 @rule("fp-reference", "warn", "footprint", "REF** not on silkscreen at 1.0 mm / 0.15 mm", fixable=True)

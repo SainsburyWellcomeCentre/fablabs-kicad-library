@@ -127,12 +127,12 @@ A derived part replaces every `{…}` with the real value: `Resistor, 0603, 10k�
 |---|---|
 | Format | KiCad 10 (re-save in the KiCad 10 Footprint Editor) |
 | Silkscreen lines | 0.15 mm (JLCPCB's minimum), at least 0.15 mm from pads |
-| Fab lines | 0.10 mm, outline of the component body |
+| Fab lines | 0.01 mm, outline of the component body. The Fab layers are documentation only (viewed on screen, never manufactured), so they are drawn fine |
 | Courtyard | 0.05 mm lines; 0.25 mm clearance around body and pads (0.15 mm for 0402 and smaller) |
 | `Reference` (REF**) | F.SilkS, 1.0 × 1.0 mm, 0.15 mm thick |
-| `${REFERENCE}` | F.Fab, scaled to fit the body: 0.25 mm (0201) up to 1.0 mm, thickness 15 % of height |
-| `Value` | F.Fab, same size as `${REFERENCE}` |
-| Any text | At least 0.25 mm high |
+| `${REFERENCE}` | F.Fab, 0.1 × 0.1 mm, thickness 0.015 mm |
+| `Value` | F.Fab, 0.1 × 0.1 mm, thickness 0.015 mm (hidden fields such as Datasheet keep KiCad's default size) |
+| Any other text | At least 0.25 mm high; text on silkscreen at least 1.0 mm high and 0.15 mm thick (JLCPCB) |
 | Attributes | `SMD` or `Through hole` set (exclude purely mechanical parts from the position files) |
 | Description | Filled in (package, pitch, size) |
 | **Origin** | At the centre of the component (the pick-and-place centroid), *not* pin 1 |

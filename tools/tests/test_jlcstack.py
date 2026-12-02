@@ -137,10 +137,24 @@ class TestKiCadDrc(unittest.TestCase):
                 ' (attr smd)'
                 ' (fp_line (start -2 0.6) (end 2 0.6) (stroke (width 0.15) (type solid)) (layer "F.SilkS"))'
                 ' (pad "1" smd rect (at 0 0) (size 1 0.8) (layers "F.Cu" "F.Mask" "F.Paste")))\n', encoding="utf-8")
+            # rings exactly at JLC's 2-layer recommended 0.25 mm must pass; 0.1 mm must not
+            ring = Path(tmp) / "RINGS.kicad_mod"
+            ring.write_text(
+                '(footprint "RINGS" (version 20260206) (generator "pcbnew") (layer "F.Cu") (attr through_hole)'
+                ' (pad "1" thru_hole circle (at 0 0) (size 2.5 2.5) (drill 2) (layers "*.Cu" "*.Mask"))'
+                ' (pad "2" thru_hole circle (at 6 0) (size 1.4 1.4) (drill 0.9) (layers "*.Cu" "*.Mask")))\n',
+                encoding="utf-8")
+            thin = Path(tmp) / "THIN.kicad_mod"
+            thin.write_text(
+                '(footprint "THIN" (version 20260206) (generator "pcbnew") (layer "F.Cu") (attr through_hole)'
+                ' (pad "1" thru_hole circle (at 0 0) (size 1.2 1.2) (drill 1) (layers "*.Cu" "*.Mask")))\n',
+                encoding="utf-8")
             res = check_footprints(D, D.stackups["JLC-2L-1.6mm"], data.Options(), check.find_kicad_cli(),
-                                   [good, bad], "lib")
+                                   [good, bad, ring, thin], "lib")
         self.assertIn("silk_over_copper", {t for _, t, _ in res["BAD"].violations})
         self.assertIn("R_0603_1608M", res)
+        self.assertNotIn("annular_width", {t for _, t, _ in res["RINGS"].violations})
+        self.assertIn("annular_width", {t for _, t, _ in res["THIN"].violations})
 
     def test_planted_violations_are_caught(self):
         cli_path = check.find_kicad_cli()
