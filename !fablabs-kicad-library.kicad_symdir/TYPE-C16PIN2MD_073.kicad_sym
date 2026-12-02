@@ -47,7 +47,7 @@
 			)
 		)
 		(property "Datasheet" "https://jlcpcb.com/api/file/downloadByFileSystemAccessId/8588920841703079936"
-			(at 0 0 0)
+			(at -0.508 25.146 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
@@ -58,7 +58,7 @@
 			)
 		)
 		(property "Description" "Connector, USB-C, Female, 16 Position (1x16), Right Angle, SMD"
-			(at 0 0 0)
+			(at -0.508 25.146 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(hide yes)
