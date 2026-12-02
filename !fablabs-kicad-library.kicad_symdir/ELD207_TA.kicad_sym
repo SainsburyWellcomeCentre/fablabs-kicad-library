@@ -75,7 +75,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "EVERLIGHT"
+		(property "Manufacturer" "Everlight"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

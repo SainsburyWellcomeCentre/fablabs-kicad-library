@@ -79,7 +79,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Abracon LLC"
+		(property "Manufacturer" "Abracon"
 			(at 0 15.24 0)
 			(show_name no)
 			(do_not_autoplace no)

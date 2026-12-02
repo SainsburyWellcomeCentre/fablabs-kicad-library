@@ -69,7 +69,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "UNI-ROYAL(Uniroyal Elec)"
+		(property "Manufacturer" "UNI-ROYAL"
 			(at 1.016 -4.826 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -75,7 +75,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Winbond Elec"
+		(property "Manufacturer" "Winbond"
 			(at 0 -17.78 0)
 			(show_name no)
 			(do_not_autoplace no)

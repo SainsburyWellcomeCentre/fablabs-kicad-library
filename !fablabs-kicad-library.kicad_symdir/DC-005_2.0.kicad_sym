@@ -69,7 +69,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "BOOMELE(Boom Precision Elec)"
+		(property "Manufacturer" "BOOMELE"
 			(at -1.524 -15.24 0)
 			(show_name no)
 			(do_not_autoplace no)

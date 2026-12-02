@@ -75,7 +75,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "TRINAMIC Motion Control GmbH"
+		(property "Manufacturer" "Analog Devices"
 			(at 15.24 -27.94 0)
 			(show_name no)
 			(do_not_autoplace no)

@@ -73,7 +73,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Microchip Technology"
+		(property "Manufacturer" "Microchip"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
