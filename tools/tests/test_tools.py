@@ -358,6 +358,20 @@ class TestCsv(LibTestCase):
         self.assertEqual(self.reload().symbols[target["Name"]].field("Datasheet"), "https://example.com/new.pdf")
         self.assertEqual(csvio.import_csv(self.reload(), out, write=False)[0], {})
 
+    def test_import_keeps_standard_manufacturer_names(self):
+        out = self.root / "parts.csv"
+        csvio.export_csv(self.lib, out)
+        with open(out, encoding="utf-8-sig", newline="") as f:
+            rows = list(csv.DictReader(f))
+        target = next(r for r in rows if r["Manufacturer"] == "UNI-ROYAL" or r["Manufacturer"].startswith("UNI-ROYAL"))
+        target["Manufacturer"] = "UNI-ROYAL(Uniroyal Elec)"
+        with open(out, "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+        csvio.import_csv(self.reload(), out, write=True)
+        self.assertEqual(self.reload().symbols[target["Name"]].field("Manufacturer"), "UNI-ROYAL")
+
 
 class TestBaseline(LibTestCase):
     def test_baseline_hides_known_issues(self):

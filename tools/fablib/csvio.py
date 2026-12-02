@@ -61,6 +61,8 @@ def import_csv(lib: Library, path: Path, write: bool) -> tuple[dict[Path, list[s
             changes = []
             for col in editable:
                 new = (row.get(col) or "").strip()
+                if col == "Manufacturer" and new:      # old spellings in a sheet must not undo the standard names
+                    new = lib.canonical_manufacturer(new) or new
                 old = s.field(col)
                 if old is None and not new:
                     continue
