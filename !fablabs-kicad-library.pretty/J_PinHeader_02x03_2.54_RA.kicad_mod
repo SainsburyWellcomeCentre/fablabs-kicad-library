@@ -21,8 +21,8 @@
 		(uuid "8ce1eeda-12ae-4dfb-905c-4387cb79f565")
 		(effects
 			(font
-				(size 1 1)
-				(thickness 0.15)
+				(size 0.1 0.1)
+				(thickness 0.015)
 			)
 			(justify top)
 		)
@@ -268,7 +268,7 @@
 		(center -4.19 11.77)
 		(end -4.16 11.77)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(fill no)
@@ -279,7 +279,7 @@
 		(center -2.54 -1.27)
 		(end -2.32 -1.27)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(fill no)
@@ -290,7 +290,7 @@
 		(center -2.54 1.27)
 		(end -2.32 1.27)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(fill no)
@@ -301,7 +301,7 @@
 		(center 0 -1.27)
 		(end 0.22 -1.27)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(fill no)
@@ -312,7 +312,7 @@
 		(center 0 1.27)
 		(end 0.22 1.27)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(fill no)
@@ -323,7 +323,7 @@
 		(center 2.54 -1.27)
 		(end 2.76 -1.27)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(fill no)
@@ -334,7 +334,7 @@
 		(center 2.54 1.27)
 		(end 2.76 1.27)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(fill no)
@@ -347,8 +347,8 @@
 		(uuid "f8d90c49-9a5b-44a1-869e-07b65b5176e0")
 		(effects
 			(font
-				(size 1 1)
-				(thickness 0.15)
+				(size 0.1 0.1)
+				(thickness 0.015)
 			)
 			(justify bottom)
 		)

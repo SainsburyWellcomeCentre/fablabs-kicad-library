@@ -262,7 +262,7 @@
 			(start -0.5 -0.25)
 			(end 0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -272,7 +272,7 @@
 			(start -0.5 0.25)
 			(end -0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -282,7 +282,7 @@
 			(start 0.5 -0.25)
 			(end 0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -292,7 +292,7 @@
 			(start 0.5 0.25)
 			(end -0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -516,7 +516,7 @@
 			(start -0.5 -0.25)
 			(end 0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -526,7 +526,7 @@
 			(start -0.5 0.25)
 			(end -0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -536,7 +536,7 @@
 			(start 0.5 -0.25)
 			(end 0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -546,7 +546,7 @@
 			(start 0.5 0.25)
 			(end -0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -770,7 +770,7 @@
 			(start -0.5 -0.25)
 			(end 0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -780,7 +780,7 @@
 			(start -0.5 0.25)
 			(end -0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -790,7 +790,7 @@
 			(start 0.5 -0.25)
 			(end 0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -800,7 +800,7 @@
 			(start 0.5 0.25)
 			(end -0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -1024,7 +1024,7 @@
 			(start -0.525 -0.27)
 			(end 0.525 -0.27)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -1034,7 +1034,7 @@
 			(start -0.525 0.27)
 			(end -0.525 -0.27)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -1044,7 +1044,7 @@
 			(start 0.525 -0.27)
 			(end 0.525 0.27)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -1054,7 +1054,7 @@
 			(start 0.525 0.27)
 			(end -0.525 0.27)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -1278,7 +1278,7 @@
 			(start -0.5 -0.25)
 			(end 0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -1288,7 +1288,7 @@
 			(start -0.5 0.25)
 			(end -0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -1298,7 +1298,7 @@
 			(start 0.5 -0.25)
 			(end 0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -1308,7 +1308,7 @@
 			(start 0.5 0.25)
 			(end -0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -1532,7 +1532,7 @@
 			(start -0.525 -0.27)
 			(end 0.525 -0.27)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -1542,7 +1542,7 @@
 			(start -0.525 0.27)
 			(end -0.525 -0.27)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -1552,7 +1552,7 @@
 			(start 0.525 -0.27)
 			(end 0.525 0.27)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -1562,7 +1562,7 @@
 			(start 0.525 0.27)
 			(end -0.525 0.27)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -1786,7 +1786,7 @@
 			(start -0.5 -0.25)
 			(end 0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -1796,7 +1796,7 @@
 			(start -0.5 0.25)
 			(end -0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -1806,7 +1806,7 @@
 			(start 0.5 -0.25)
 			(end 0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -1816,7 +1816,7 @@
 			(start 0.5 0.25)
 			(end -0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -2040,7 +2040,7 @@
 			(start -0.5 -0.25)
 			(end 0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -2050,7 +2050,7 @@
 			(start -0.5 0.25)
 			(end -0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -2060,7 +2060,7 @@
 			(start 0.5 -0.25)
 			(end 0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -2070,7 +2070,7 @@
 			(start 0.5 0.25)
 			(end -0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -2294,7 +2294,7 @@
 			(start -0.5 -0.25)
 			(end 0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -2304,7 +2304,7 @@
 			(start -0.5 0.25)
 			(end -0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -2314,7 +2314,7 @@
 			(start 0.5 -0.25)
 			(end 0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -2324,7 +2324,7 @@
 			(start 0.5 0.25)
 			(end -0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -2548,7 +2548,7 @@
 			(start -0.5 -0.25)
 			(end 0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -2558,7 +2558,7 @@
 			(start -0.5 0.25)
 			(end -0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -2568,7 +2568,7 @@
 			(start 0.5 -0.25)
 			(end 0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -2578,7 +2578,7 @@
 			(start 0.5 0.25)
 			(end -0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -2802,7 +2802,7 @@
 			(start -0.5 -0.25)
 			(end 0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -2812,7 +2812,7 @@
 			(start -0.5 0.25)
 			(end -0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -2822,7 +2822,7 @@
 			(start 0.5 -0.25)
 			(end 0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -2832,7 +2832,7 @@
 			(start 0.5 0.25)
 			(end -0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -3056,7 +3056,7 @@
 			(start -0.5 -0.25)
 			(end 0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -3066,7 +3066,7 @@
 			(start -0.5 0.25)
 			(end -0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -3076,7 +3076,7 @@
 			(start 0.5 -0.25)
 			(end 0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -3086,7 +3086,7 @@
 			(start 0.5 0.25)
 			(end -0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -3319,7 +3319,7 @@
 			(start -1.7 -1.35)
 			(end 1.7 1.35)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(fill no)
@@ -3562,7 +3562,7 @@
 			(start -0.5 -0.25)
 			(end 0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -3572,7 +3572,7 @@
 			(start -0.5 0.25)
 			(end -0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -3582,7 +3582,7 @@
 			(start 0.5 -0.25)
 			(end 0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -3592,7 +3592,7 @@
 			(start 0.5 0.25)
 			(end -0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -3816,7 +3816,7 @@
 			(start -0.5 -0.25)
 			(end 0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -3826,7 +3826,7 @@
 			(start -0.5 0.25)
 			(end -0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -3836,7 +3836,7 @@
 			(start 0.5 -0.25)
 			(end 0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -3846,7 +3846,7 @@
 			(start 0.5 0.25)
 			(end -0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -4435,7 +4435,7 @@
 			(start -0.5 -0.25)
 			(end 0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -4445,7 +4445,7 @@
 			(start -0.5 0.25)
 			(end -0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -4455,7 +4455,7 @@
 			(start 0.5 -0.25)
 			(end 0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -4465,7 +4465,7 @@
 			(start 0.5 0.25)
 			(end -0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -5921,7 +5921,7 @@
 			(start -2 -2)
 			(end 2 2)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type default)
 			)
 			(fill no)
@@ -6304,7 +6304,7 @@
 			(start -0.5 -0.25)
 			(end 0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -6314,7 +6314,7 @@
 			(start -0.5 0.25)
 			(end -0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -6324,7 +6324,7 @@
 			(start 0.5 -0.25)
 			(end 0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -6334,7 +6334,7 @@
 			(start 0.5 0.25)
 			(end -0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -6558,7 +6558,7 @@
 			(start -0.525 -0.27)
 			(end 0.525 -0.27)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -6568,7 +6568,7 @@
 			(start -0.525 0.27)
 			(end -0.525 -0.27)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -6578,7 +6578,7 @@
 			(start 0.525 -0.27)
 			(end 0.525 0.27)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -6588,7 +6588,7 @@
 			(start 0.525 0.27)
 			(end -0.525 0.27)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -7177,7 +7177,7 @@
 			(start -0.5 -0.25)
 			(end 0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -7187,7 +7187,7 @@
 			(start -0.5 0.25)
 			(end -0.5 -0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -7197,7 +7197,7 @@
 			(start 0.5 -0.25)
 			(end 0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")
@@ -7207,7 +7207,7 @@
 			(start 0.5 0.25)
 			(end -0.5 0.25)
 			(stroke
-				(width 0.1)
+				(width 0.01)
 				(type solid)
 			)
 			(layer "F.Fab")

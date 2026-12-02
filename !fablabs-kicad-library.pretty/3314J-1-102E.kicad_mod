@@ -20,8 +20,8 @@
 		(uuid "7fedb6b0-735e-4e77-86e1-8220ab956109")
 		(effects
 			(font
-				(size 1 1)
-				(thickness 0.15)
+				(size 0.1 0.1)
+				(thickness 0.015)
 			)
 		)
 	)
@@ -164,7 +164,7 @@
 		(start -2.25 -2.25)
 		(end 2.25 -2.25)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -174,7 +174,7 @@
 		(start -2.25 2.25)
 		(end -2.25 -2.25)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -184,7 +184,7 @@
 		(start 2.25 -2.25)
 		(end 2.25 2.25)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -194,7 +194,7 @@
 		(start 2.25 2.25)
 		(end -2.25 2.25)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -204,7 +204,7 @@
 		(center 1.28 3.6)
 		(end 1.33 3.6)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(fill no)

@@ -22,8 +22,8 @@
 		(uuid "026461ed-e8fb-4e68-a0c6-8b01aab7bdf5")
 		(effects
 			(font
-				(size 1 1)
-				(thickness 0.15)
+				(size 0.1 0.1)
+				(thickness 0.015)
 			)
 		)
 	)
@@ -98,7 +98,7 @@
 		(start -1.6 -0.8)
 		(end 1.6 0.8)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(fill no)
@@ -111,8 +111,8 @@
 		(uuid "6d4ea5b3-8e80-4149-bcf8-c73477b97bfe")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 0.1 0.1)
+				(thickness 0.015)
 			)
 		)
 	)

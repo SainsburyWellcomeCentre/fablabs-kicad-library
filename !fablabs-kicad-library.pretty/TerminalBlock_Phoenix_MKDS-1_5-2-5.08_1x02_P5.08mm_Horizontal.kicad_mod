@@ -22,8 +22,8 @@
 		(uuid "33120175-9970-471e-aa61-1e69ac324436")
 		(effects
 			(font
-				(size 1 1)
-				(thickness 0.15)
+				(size 0.1 0.1)
+				(thickness 0.015)
 			)
 		)
 	)
@@ -170,7 +170,7 @@
 		(start -2.54 -5.2)
 		(end 7.62 -5.2)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -180,7 +180,7 @@
 		(start -2.54 -2.3)
 		(end 7.62 -2.3)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -190,7 +190,7 @@
 		(start -2.54 2.6)
 		(end 7.62 2.6)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -200,7 +200,7 @@
 		(start -2.54 4.1)
 		(end -2.54 -5.2)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -210,7 +210,7 @@
 		(start -2.54 4.1)
 		(end 7.62 4.1)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -220,7 +220,7 @@
 		(start -2.04 4.6)
 		(end -2.54 4.1)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -230,7 +230,7 @@
 		(start 0.955 -1.138)
 		(end -1.138 0.955)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -240,7 +240,7 @@
 		(start 1.138 -0.955)
 		(end -0.955 1.138)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -250,7 +250,7 @@
 		(start 6.035 -1.138)
 		(end 3.942 0.955)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -260,7 +260,7 @@
 		(start 6.218 -0.955)
 		(end 4.125 1.138)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -270,7 +270,7 @@
 		(start 7.62 -5.2)
 		(end 7.62 4.6)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -280,7 +280,7 @@
 		(start 7.62 4.6)
 		(end -2.04 4.6)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -290,7 +290,7 @@
 		(center 0 0)
 		(end 1.5 0)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(fill no)
@@ -301,7 +301,7 @@
 		(center 5.08 0)
 		(end 6.58 0)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(fill no)
@@ -314,8 +314,8 @@
 		(uuid "ebc955d2-f1d4-4455-9541-4664b1c7a2d0")
 		(effects
 			(font
-				(size 1 1)
-				(thickness 0.15)
+				(size 0.1 0.1)
+				(thickness 0.015)
 			)
 		)
 	)

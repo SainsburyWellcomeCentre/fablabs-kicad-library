@@ -22,8 +22,8 @@
 		(uuid "cc75069f-9d10-4a90-bf8d-12292e4c519c")
 		(effects
 			(font
-				(size 1 1)
-				(thickness 0.15)
+				(size 0.1 0.1)
+				(thickness 0.015)
 			)
 		)
 	)
@@ -307,7 +307,7 @@
 		(start -2.15 -1.15)
 		(end -2.15 1.15)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -317,7 +317,7 @@
 		(start -2.15 -1.15)
 		(end -1.15 -2.15)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -327,7 +327,7 @@
 		(start -2.15 1.15)
 		(end -1.15 2.15)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -337,7 +337,7 @@
 		(start -1.574773 -1)
 		(end -1.174773 -1)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -347,7 +347,7 @@
 		(start -1.374773 -1.2)
 		(end -1.374773 -0.8)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -357,7 +357,7 @@
 		(start -1.15 -2.15)
 		(end 2.15 -2.15)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -367,7 +367,7 @@
 		(start -1.15 2.15)
 		(end 2.15 2.15)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -377,7 +377,7 @@
 		(start 2.15 -2.15)
 		(end 2.15 2.15)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(layer "F.Fab")
@@ -387,7 +387,7 @@
 		(center 0 0)
 		(end 2 0)
 		(stroke
-			(width 0.1)
+			(width 0.01)
 			(type solid)
 		)
 		(fill no)
@@ -400,8 +400,8 @@
 		(uuid "0fd6e181-2059-4909-bd41-6aea8bc209a8")
 		(effects
 			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
+				(size 0.1 0.1)
+				(thickness 0.015)
 			)
 		)
 	)
