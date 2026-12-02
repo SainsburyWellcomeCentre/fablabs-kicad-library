@@ -136,7 +136,9 @@ def rules_for(d: Data, s: Stackup, o: Options) -> Rules:
         "min_via_annular_width": via["min_annular"],
         "min_text_height": silk["min_text_height"],
         "min_text_thickness": silk["min_line_width"],
-        "min_silk_clearance": cl["pad_to_silkscreen"],
+        # KiCad's board-level silk clearance only checks silk against other silk, which JLC doesn't
+        # care about, so it stays at KiCad's default. Silk to pads is the custom rule below.
+        "min_silk_clearance": 0.0,
         "solder_mask_clearance": mask["expansion"],
         "solder_mask_to_copper_clearance": cl["mask_opening_to_track"],
     }
@@ -152,6 +154,9 @@ def rules_for(d: Data, s: Stackup, o: Options) -> Rules:
         DruRule("JLC: PTH drill size", "hole_size", pth["min_drill"], pth["max_drill"], condition=pth_pad),
         DruRule("JLC: NPTH drill size", "hole_size", c["npth"]["min_drill"],
                 condition="A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'"),
+        DruRule("JLC: silkscreen to pads", "silk_clearance", cl["pad_to_silkscreen"],
+                condition="A.Type == 'Pad' || B.Type == 'Pad'",
+                why="measured to the solder-mask openings (KiCad reports 'Silkscreen clipped by solder mask')"),
     ]
     if ml:
         dru.append(DruRule("JLC: PTH hole to inner-layer copper", "hole_clearance", cl["inner_pth_pad_to_copper"],

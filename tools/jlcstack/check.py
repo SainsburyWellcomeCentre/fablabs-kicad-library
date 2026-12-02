@@ -68,6 +68,15 @@ def planted(d: Data, s: Stackup, o: Options) -> tuple[str, set[tuple[str, float,
         expect.add(("hole_to_hole", 50.0, 10.0))
     if 0.1 < dru["JLC: pad to pad"].min:
         expect.add(("clearance", 50.0, 10.0))
+    # an SMD pad 0.8 mm tall with 0.15 mm silk lines whose edges are 0.125 mm (below) and 0.2 mm (above) away
+    items.append(
+        f'(footprint "test:SILK" (layer "F.Cu") (uuid "{_u()}") (at 10 25)'
+        f' (fp_line (start -2 0.6) (end 2 0.6) (stroke (width 0.15) (type solid)) (layer "F.SilkS") (uuid "{_u()}"))'
+        f' (fp_line (start -2 -0.675) (end 2 -0.675) (stroke (width 0.15) (type solid)) (layer "F.SilkS") (uuid "{_u()}"))'
+        f' (pad "1" smd rect (at 0 0) (size 1 0.8) (layers "F.Cu" "F.Mask" "F.Paste") (net "C") (uuid "{_u()}")))')
+    silk = dru.get("JLC: silkscreen to pads")
+    if silk and 0.125 < silk.min - 1e-6:
+        expect.add(("silk_over_copper", "SILK"))
     return "\n\t" + "\n\t".join(items) + "\n", expect
 
 
@@ -91,9 +100,12 @@ def check(d: Data, s: Stackup, o: Options, cli: str) -> list[str]:
             if v["type"] in IGNORED:
                 continue
             # a two-item violation (hole to hole, clearance) may be reported at either item: use the lower-left one
+            if v["type"].startswith("silk"):
+                got.add((v["type"], "SILK"))       # silk findings are matched by type (one silk test item)
+                continue
             pts = [(round(i["pos"]["x"], 1), round(i["pos"]["y"], 1)) for i in v.get("items", [])] or [(0.0, 0.0)]
             x, y = min(pts) if v["type"] in ("hole_to_hole", "clearance") else pts[0]
             got.add((v["type"], x, y))
-    problems = [f"DRC missed {t} at ({x}, {y})" for t, x, y in sorted(expect - got)]
-    problems += [f"unexpected {t} at ({x}, {y})" for t, x, y in sorted(got - expect)]
+    problems = [f"DRC missed {' at '.join(map(str, e))}" for e in sorted(expect - got, key=str)]
+    problems += [f"unexpected {' at '.join(map(str, e))}" for e in sorted(got - expect, key=str)]
     return problems

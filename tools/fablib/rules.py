@@ -721,6 +721,30 @@ def _(lib):
                 yield b.name, f"missing footprint {fid}", lib.rel(b.path)
 
 
+@rule("block-fp-line-width", "warn", "block", "Footprints in the design block's PCB don't use the standard line widths",
+      fixable=True)
+def _(lib):
+    from .sexpr import load
+
+    st = lib.cfg["footprint"]["style"]
+    want = {"SilkS": st["silk_width"], "Fab": st["fab_width"], "CrtYd": st["courtyard_width"]}
+    for b in lib.blocks:
+        path = b.path / f"{b.name}.kicad_pcb"
+        if not path.exists():
+            continue
+        bad = 0
+        for fp in load(path).root.lists("footprint"):
+            for n in fp.lists():
+                if n.head in ("fp_line", "fp_rect", "fp_circle", "fp_arc", "fp_curve"):
+                    suffix = (n.get("layer") or "").split(".")[-1]
+                    st_node = n.first("stroke")
+                    w = st_node.get("width") if st_node is not None else n.get("width")
+                    if suffix in want and w is not None and abs(float(w) - want[suffix]) > 1e-4:
+                        bad += 1
+        if bad:
+            yield b.name, f"{bad} lines", lib.rel(path)
+
+
 @rule("block-stray-files", "info", "block", "KiCad history/backup files inside a design block", fixable=True)
 def _(lib):
     for b in lib.blocks:

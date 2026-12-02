@@ -86,6 +86,17 @@ def apply(d: Data, s: Stackup, o: Options, project: Path, write: bool) -> list[s
     if general is not None and general.first("thickness") is not None:
         general.first("thickness").set_value(0, th)
         changes.append(f"{pcb.name}: board thickness {th} mm")
+    plot = setup.first("pcbplotparams")
+    if plot is None:
+        setup.append(sexpr.build(["pcbplotparams", ["subtractmaskfromsilk", "yes"]]), depth=1)
+        changes.append(f"{pcb.name}: Gerbers subtract solder mask from silkscreen")
+    elif plot.get("subtractmaskfromsilk") != "yes":
+        node = plot.first("subtractmaskfromsilk")
+        if node is None:
+            plot.append(sexpr.build(["subtractmaskfromsilk", "yes"]), depth=2)
+        else:
+            node.set_value(0, "yes")
+        changes.append(f"{pcb.name}: Gerbers subtract solder mask from silkscreen")
 
     # -- project -----------------------------------------------------------------
     if project.exists():

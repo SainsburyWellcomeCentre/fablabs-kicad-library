@@ -29,6 +29,11 @@
 	(constraint hole_size (min 0.5mm))
 	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'"))
 
+# measured to the solder-mask openings (KiCad reports 'Silkscreen clipped by solder mask')
+(rule "JLC: silkscreen to pads"
+	(constraint silk_clearance (min 0.15mm))
+	(condition "A.Type == 'Pad' || B.Type == 'Pad'"))
+
 # 0.2/0.25 mm holes with a smaller via cost extra
 (rule "JLC price: via holes under 0.3 mm need a 0.45 mm via"
 	(constraint via_diameter (min 0.45mm))

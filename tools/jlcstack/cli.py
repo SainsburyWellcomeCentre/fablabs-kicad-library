@@ -142,6 +142,41 @@ def cmd_check(args) -> int:
     return rc
 
 
+def cmd_footprints(args) -> int:
+    from fnmatch import fnmatchcase
+
+    from .check import find_kicad_cli
+    from .footprints import check_footprints
+
+    cli = find_kicad_cli()
+    if not cli:
+        print("kicad-cli not found (install KiCad 10 or set KICAD_CLI).", file=sys.stderr)
+        return 2
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from fablib.rules import Library
+
+    lib = Library()
+    paths = sorted(lib.fp_dir.glob("*.kicad_mod"))
+    if args.only:
+        paths = [p for p in paths if any(fnmatchcase(p.stem, pat) for pat in args.only)]
+    d = load()
+    s = _stackup(d, args.stackup)
+    results = check_footprints(d, s, _opts(args), cli, paths, lib.name)
+    errors = 0
+    for r in sorted(results.values(), key=lambda r: r.name.lower()):
+        shown = [v for v in r.violations if not args.type or any(v[1].startswith(t) for t in args.type)]
+        if not shown:
+            continue
+        print(r.name)
+        for sev, typ, desc in shown:
+            print(f"    {sev:7} {typ:22} {desc}")
+            errors += sev == "error"
+    bad = sum(1 for r in results.values() if r.violations)
+    print(f"\nChecked {len(paths)} footprints on {s.id} ({_opts(args).profile} rules): "
+          f"{bad} with DRC findings, {errors} errors shown.")
+    return 1 if errors and not args.no_fail else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="jlcstack", description="JLCPCB stackups and design rules for KiCad 10 projects.")
     p.add_argument("--version", action="version", version=f"jlcstack {__version__}")
@@ -179,6 +214,14 @@ def build_parser() -> argparse.ArgumentParser:
     c = sub.add_parser("check", help="run KiCad DRC on a board with planted violations to prove the rules work")
     c.add_argument("ids", nargs="*")
     c.set_defaults(func=cmd_check)
+
+    f = sub.add_parser("footprints", help="DRC every library footprint against a JLC stackup's rules")
+    f.add_argument("--stackup", default="JLC-2L-1.6mm")
+    f.add_argument("--only", nargs="+", metavar="NAME", help="only these footprints (globs allowed)")
+    f.add_argument("--type", nargs="+", metavar="TYPE", help="only these violation types (prefix, e.g. silk)")
+    f.add_argument("--no-fail", action="store_true", help="exit 0 even if errors are found (reports)")
+    opts(f)
+    f.set_defaults(func=cmd_footprints)
     return p
 
 

@@ -58,6 +58,9 @@ jobs:
       - name: Prove the JLCPCB design rules with KiCad's DRC
         run: python3 tools/jlcstack check
 
+      - name: DRC every footprint against JLCPCB's rules (report)
+        run: python3 tools/jlcstack footprints --no-fail > render/footprint-drc.txt; tail -1 render/footprint-drc.txt
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:

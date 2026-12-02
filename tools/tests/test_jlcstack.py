@@ -109,6 +109,11 @@ class TestApply(unittest.TestCase):
         apply.apply(D, D.stackups["JLC-2L-1.6mm"], data.Options(), self.pro, write=True)
         self.assertEqual(self.pro.with_suffix(".kicad_pcb").read_text(encoding="utf-8"), before)
 
+    def test_apply_turns_on_silk_clipping(self):
+        apply.apply(D, D.stackups["JLC-2L-1.6mm"], data.Options(), self.pro, write=True)
+        plot = sexpr.load(self.pro.with_suffix(".kicad_pcb")).root.first("setup").first("pcbplotparams")
+        self.assertEqual(plot.get("subtractmaskfromsilk"), "yes")
+
     def test_layer_count_mismatch_is_refused(self):
         with self.assertRaises(apply.ApplyError):
             apply.apply(D, D.stackups["JLC04161H-7628"], data.Options(), self.pro, write=True)
@@ -121,6 +126,22 @@ class TestApply(unittest.TestCase):
 
 @unittest.skipUnless(check.find_kicad_cli(), "kicad-cli not installed")
 class TestKiCadDrc(unittest.TestCase):
+    def test_footprint_check_finds_silk_on_pads(self):
+        from jlcstack.footprints import check_footprints
+
+        good = TOOLS.parent / "!fablabs-kicad-library.pretty" / "R_0603_1608M.kicad_mod"
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "BAD.kicad_mod"
+            bad.write_text(
+                '(footprint "BAD" (version 20260206) (generator "pcbnew") (layer "F.Cu")'
+                ' (attr smd)'
+                ' (fp_line (start -2 0.6) (end 2 0.6) (stroke (width 0.15) (type solid)) (layer "F.SilkS"))'
+                ' (pad "1" smd rect (at 0 0) (size 1 0.8) (layers "F.Cu" "F.Mask" "F.Paste")))\n', encoding="utf-8")
+            res = check_footprints(D, D.stackups["JLC-2L-1.6mm"], data.Options(), check.find_kicad_cli(),
+                                   [good, bad], "lib")
+        self.assertIn("silk_over_copper", {t for _, t, _ in res["BAD"].violations})
+        self.assertIn("R_0603_1608M", res)
+
     def test_planted_violations_are_caught(self):
         cli_path = check.find_kicad_cli()
         for sid in ("JLC-2L-1.6mm", "JLC04161H-7628"):

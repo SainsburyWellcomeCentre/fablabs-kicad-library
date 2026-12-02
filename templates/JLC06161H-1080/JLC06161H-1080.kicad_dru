@@ -29,6 +29,11 @@
 	(constraint hole_size (min 0.5mm))
 	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'"))
 
+# measured to the solder-mask openings (KiCad reports 'Silkscreen clipped by solder mask')
+(rule "JLC: silkscreen to pads"
+	(constraint silk_clearance (min 0.15mm))
+	(condition "A.Type == 'Pad' || B.Type == 'Pad'"))
+
 (rule "JLC: PTH hole to inner-layer copper"
 	(layer inner)
 	(constraint hole_clearance (min 0.3mm))

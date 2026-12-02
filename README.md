@@ -236,6 +236,7 @@ python tools/fablib import-csv parts.csv           # ... and back again (dry run
 python tools/fablib rename footprint OLD NEW       # rename + update every symbol/design block (dry run)
 python tools/fablib rename auto                    # every rename the standard asks for
 python tools/fablib vendor-stock                   # copy linked KiCad stock footprints/3D models into the library
+python tools/jlcstack footprints                   # KiCad DRC of every footprint against JLCPCB's rules
 
 python -m unittest discover -s tools/tests         # self-tests for the tools
 ```

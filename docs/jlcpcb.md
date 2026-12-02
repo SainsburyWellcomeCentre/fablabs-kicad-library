@@ -76,8 +76,22 @@ python tools/jlcstack apply myboard.kicad_pro JLC04161H-1080 --profile minimum -
 - **Impedance-controlled track widths.** Use [JLC's impedance calculator](https://jlcpcb.com/pcb-impedance-calculator) with the same stackup ID and put the width/gap into a netclass (for example `USB_90R`). The stackup's dielectric constants are already in the board, so KiCad's own calculator gives similar numbers.
 - **V-cut panels**: keep copper 0.4 mm from V-cut edges (KiCad can't tell a V-cut edge from a routed one).
 - **Castellated holes, plated slots, via-in-pad and blind/buried vias**: see `jlcpcb/capabilities.toml` and JLC's page.
-- **Silkscreen line width.** JLC asks for ≥ 0.15 mm, but our footprints use KiCad's 0.12 mm silk lines. Silk *text* is checked at 0.15 mm thick and 1.0 mm high.
 - **Assembly (BOM / pick-and-place):** keep using the [kicad-jlcpcb-tools](https://github.com/Bouni/kicad-jlcpcb-tools) plugin. Our symbols carry the LCSC number in `JLCPCB Part #`.
+
+## Checking the library's footprints
+
+```powershell
+python tools/jlcstack footprints                    # every footprint, DRC'd against JLC-2L-1.6mm standard rules
+python tools/jlcstack footprints --only 'SOT-23*' --type silk annular
+```
+
+This places every footprint on a JLC board, gives each pad its own net, and runs KiCad's DRC. It reports:
+- silkscreen closer than 0.15 mm to pads;
+- through-hole annular rings below JLC's limit;
+- pads closer than 0.15 mm;
+- solder-mask bridges and drills out of range.
+
+Footprints whose pads deliberately overlap, such as USB-C GND/VBUS pairs, show up as "shorting items": that is expected. Silkscreen on pads is clipped in the Gerbers anyway (the templates turn on *Subtract soldermask from silkscreen*), but footprints should keep it clear.
 
 ## Keeping the data current
 

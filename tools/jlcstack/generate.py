@@ -109,6 +109,8 @@ def board_text(d: Data, s: Stackup, o: Options) -> str:
     lines += ["\t)", "\t(setup", stackup_sexpr(d, s, o),
               f"\t\t(pad_to_mask_clearance {_n(d.caps['soldermask']['expansion'])})",
               "\t\t(allow_soldermask_bridges_in_footprints no)",
+              # Gerbers clip silkscreen at the solder-mask openings, as JLC does anyway
+              "\t\t(pcbplotparams", "\t\t\t(subtractmaskfromsilk yes)", "\t\t)",
               "\t)", ")", ""]
     return "\n".join(lines)
 
@@ -198,7 +200,8 @@ def dru_text(d: Data, s: Stackup, o: Options, rules: Rules) -> str:
 def schematic_text(s: Stackup, o: Options) -> str:
     return "\n".join([
         "(kicad_sch", f"\t(version {SCH_VERSION})", '\t(generator "eeschema")', '\t(generator_version "9.0")',
-        f'\t(uuid "{uuid.uuid4()}")', '\t(paper "A4")',
+        f'\t(uuid "{uuid.uuid5(uuid.NAMESPACE_URL, "jlcstack:" + s.id)}")',   # stable: regenerating changes nothing
+        '\t(paper "A4")',
         "\t(title_block", f"\t\t(company {_q(o.company)})", f"\t\t(comment 1 {_q(describe(s, o))})", "\t)",
         "\t(lib_symbols)", "\t(sheet_instances", '\t\t(path "/"', '\t\t\t(page "1")', "\t\t)", "\t)",
         "\t(embedded_fonts no)", ")", ""])

@@ -229,17 +229,27 @@ def _set_width(node: SList, w: float) -> bool:
     return True
 
 
-@fixer("fp-line-width", "footprint")
-def fix_fp_widths(lib: Library, fp: Footprint) -> list[str]:
+def standard_widths(lib: Library) -> dict[str, float]:
     st = lib.cfg["footprint"]["style"]
-    want = {"SilkS": st["silk_width"], "Fab": st["fab_width"], "CrtYd": st["courtyard_width"]}
+    return {"SilkS": st["silk_width"], "Fab": st["fab_width"], "CrtYd": st["courtyard_width"]}
+
+
+def normalise_widths(lib: Library, footprint: SList) -> dict[str, int]:
+    """Set silk/fab/courtyard line widths in one footprint node. Returns {layer suffix: lines changed}."""
+    want = standard_widths(lib)
     counts: dict[str, int] = {}
-    for n in fp.node.lists():
+    for n in footprint.lists():
         if n.head in ("fp_line", "fp_rect", "fp_circle", "fp_arc", "fp_curve"):
             suffix = (n.get("layer") or "").split(".")[-1]
             if suffix in want and _set_width(n, want[suffix]):
                 counts[suffix] = counts.get(suffix, 0) + 1
-    return [f"{k} line width -> {fmt_num(want[k])} ({v} lines)" for k, v in counts.items()]
+    return counts
+
+
+@fixer("fp-line-width", "footprint")
+def fix_fp_widths(lib: Library, fp: Footprint) -> list[str]:
+    want = standard_widths(lib)
+    return [f"{k} line width -> {fmt_num(want[k])} ({v} lines)" for k, v in normalise_widths(lib, fp.node).items()]
 
 
 def _points(n: SList) -> list[tuple[float, float]]:
@@ -356,6 +366,24 @@ def fix_model_paths(lib: Library, fp: Footprint) -> list[str]:
 
 
 # =========================================================================== blocks
+
+@fixer("block-fp-line-width", "block")
+def fix_block_fp_widths(lib: Library, block, write: bool) -> list[str]:
+    from . import sexpr
+
+    path = block.path / f"{block.name}.kicad_pcb"
+    if not path.exists():
+        return []
+    doc = sexpr.load(path)
+    total: dict[str, int] = {}
+    for fp in doc.root.lists("footprint"):
+        for k, v in normalise_widths(lib, fp).items():
+            total[k] = total.get(k, 0) + v
+    if total and write:
+        sexpr.save(doc, path)
+    want = standard_widths(lib)
+    return [f"{path.name}: footprint {k} line width -> {fmt_num(want[k])} ({v} lines)" for k, v in total.items()]
+
 
 @fixer("block-stray-files", "block")
 def fix_block_stray(lib: Library, block, write: bool) -> list[str]:
