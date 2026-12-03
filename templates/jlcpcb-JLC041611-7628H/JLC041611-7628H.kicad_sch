@@ -1,0 +1,18 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "9604a1ab-ad45-5ceb-96e1-6ee3811d2fd8")
+	(paper "A4")
+	(title_block
+		(company "Sainsbury Wellcome Centre")
+		(comment 1 "JLCPCB JLC041611-7628H, 4 layers, 1.6 mm, 1 oz / 1 oz, ENIG, standard rules")
+	)
+	(lib_symbols)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

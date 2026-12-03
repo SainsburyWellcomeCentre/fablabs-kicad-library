@@ -1,0 +1,41 @@
+# JLCPCB placement (CPL) rotation corrections for our footprints. Read by `tools/fabstack order`.
+#
+# JLC's part models are not always turned the way our footprints are (IPC-7351 zero orientation,
+# the same as KiCad's standard library), so some packages need a fixed correction in the
+# placement file. A correction is added on the top side and subtracted on the bottom side,
+# after the bottom-side mirroring (see [cpl] in fab.toml).
+#
+# Keys are globs matched against the footprint name without its library; the first match wins.
+# Only footprints from the libraries below are corrected: footprints converted from JLC's or
+# LCSC's own library (easyeda2kicad and the like) already match JLC's models.
+# A footprint's own "JLCPCB Rotation Offset" field (degrees) replaces this table for that part.
+#
+# verified = false: community-reported values for KiCad's standard footprints (for example
+# github.com/matthewlai/JLCKicadTools), not yet confirmed on one of our orders. When JLC's
+# placement preview shows the part the right way round (or you fix it there), put the right
+# value here with verified = true and the order date.
+
+libraries = ["!fablabs-kicad-library", "Package_*"]   # ours, and KiCad's standard package libraries
+
+[corrections]
+"SOT-23" = { degrees = -90, verified = false }
+"SOT-23-*" = { degrees = -90, verified = false }
+"SOT-23F" = { degrees = -90, verified = false }
+"TSOT-23-*" = { degrees = 180, verified = false }
+"SOT-223*" = { degrees = 180, verified = false }
+"SOT-89-*" = { degrees = 180, verified = false }
+"SOT-353*" = { degrees = 180, verified = false }
+"SOT-363*" = { degrees = 180, verified = false }
+"SOIC-*" = { degrees = 270, verified = false }
+"TSSOP-*" = { degrees = 270, verified = false }
+"VSSOP-8_*" = { degrees = 180, verified = false }
+"QFN-16*" = { degrees = 270, verified = false }
+"QFN-20*" = { degrees = 270, verified = false }
+"QFN-24*" = { degrees = 270, verified = false }
+"QFN-28*" = { degrees = 270, verified = false }
+"QFN-40*" = { degrees = 270, verified = false }
+"VQFN-16*" = { degrees = 270, verified = false }
+"VQFN-20*" = { degrees = 270, verified = false }
+"VQFN-24*" = { degrees = 270, verified = false }
+"VQFN-28*" = { degrees = 270, verified = false }
+"VQFN-40*" = { degrees = 270, verified = false }

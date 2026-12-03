@@ -1,0 +1,18 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "0bb5b2e7-6652-5b50-9bc3-a4fcc3f3f15f")
+	(paper "A4")
+	(title_block
+		(company "Sainsbury Wellcome Centre")
+		(comment 1 "JLCPCB JLC-2L-2.0mm-2oz, 2 layers, 2 mm, 2 oz, ENIG, standard rules")
+	)
+	(lib_symbols)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

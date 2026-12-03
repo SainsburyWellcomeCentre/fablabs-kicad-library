@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "version": 1
+  },
+  "jobs": [
+    {
+      "id": "783f7f8e-ebb5-5cfb-b7e7-927ef49ae8d2",
+      "type": "pcb_drc",
+      "description": "DRC (JLCPCB rules)",
+      "settings": {
+        "description": "DRC (JLCPCB rules)",
+        "output_filename": "drc.json",
+        "format": "json",
+        "units": "mm",
+        "severity": 48,
+        "fail_on_error": false,
+        "parity": true,
+        "refill_zones": true,
+        "save_board": false,
+        "report_all_track_errors": false
+      }
+    },
+    {
+      "id": "99fe0f25-a7a4-5773-8f79-5d33437eccb3",
+      "type": "pcb_export_gerbers",
+      "description": "Gerbers (JLCPCB)",
+      "settings": {
+        "description": "Gerbers (JLCPCB)",
+        "output_filename": "gerbers",
+        "layers": [
+          "F.Cu",
+          "In1.Cu",
+          "In2.Cu",
+          "B.Cu",
+          "F.Paste",
+          "B.Paste",
+          "F.SilkS",
+          "B.SilkS",
+          "F.Mask",
+          "B.Mask",
+          "Edge.Cuts"
+        ],
+        "layers_to_include_on_all_layers": [],
+        "use_protel_file_extension": true,
+        "subtract_solder_mask_from_silk": true,
+        "plot_ref_des": true,
+        "plot_footprint_values": true,
+        "check_zones": true,
+        "create_gerber_job_file": false,
+        "include_netlist_attributes": true,
+        "use_x2_format": true,
+        "disable_aperture_macros": false,
+        "precision": 6,
+        "plot_drawing_sheet": false,
+        "use_drill_origin": false,
+        "drill_shape": "none",
+        "mirror": false,
+        "negative": false,
+        "black_and_white": false
+      }
+    },
+    {
+      "id": "4fe38aab-1cfa-5f21-8901-cc44724658a1",
+      "type": "pcb_export_drill",
+      "description": "Drill files (JLCPCB)",
+      "settings": {
+        "description": "Drill files (JLCPCB)",
+        "output_dir": "gerbers",
+        "format": "excellon",
+        "drill_origin": "abs",
+        "units": "mm",
+        "zero_format": "decimal",
+        "excellon.combine_pth_npth": false,
+        "excellon.oval_drill_route": false,
+        "excellon.mirror_y": false,
+        "excellon.minimal_header": false,
+        "generate_map": true,
+        "map_format": "gerberx2",
+        "gerber_precision": 6
+      }
+    },
+    {
+      "id": "4bd613c6-21ef-533f-a5c2-1950032c4407",
+      "type": "special_execute",
+      "description": "JLCPCB BOM, placement, zip and checks",
+      "settings": {
+        "description": "JLCPCB BOM, placement, zip and checks",
+        "command": "python \"${FABLABS_KICAD_LIBRARY}/tools/fabstack\" order --fab jlcpcb --project \"${KIPRJMOD}\"",
+        "ignore_exit_code": false,
+        "record_output": true,
+        "output_filename": "order-check.txt"
+      }
+    }
+  ],
+  "outputs": [
+    {
+      "id": "35b56ceb-a496-55d9-ba06-3684d26c45b9",
+      "type": "folder",
+      "only": [],
+      "description": "JLCPCB order files",
+      "settings": {
+        "output_path": "jlcpcb-order"
+      }
+    }
+  ]
+}

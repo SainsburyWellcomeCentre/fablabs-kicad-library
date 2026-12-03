@@ -1,0 +1,56 @@
+# JLCPCB: how we order boards from them. Read by tools/fabstack.
+#
+# Every fab gets a folder like this one with the same files:
+#   fab.toml                 this file: names, part-number field, order-file formats
+#   capabilities.toml        manufacturing limits -> KiCad design rules
+#   stackups.toml            materials, plus stackups written by hand
+#   stackups-impedance.toml  (optional) stackups fetched from the fab
+#   rotations.toml           pick-and-place rotation corrections for our footprints
+
+name = "JLCPCB"
+rule_prefix = "JLC"                  # custom DRC rules are named "JLC: ..."
+template_prefix = "jlcpcb"           # templates/jlcpcb-<stackup id>/
+website = "https://jlcpcb.com"
+order_url = "https://cart.jlcpcb.com/quote"
+
+[parts]
+number_field = "JLCPCB Part #"       # symbol field with the JLC/LCSC part number (C12345)
+type_field = "JLCPCB PCBA Type"      # Basic / Preferred / Extended
+# Extended parts each add a loading fee to an assembly order; Basic and Preferred parts don't.
+fee_types = ["Extended"]
+
+# The BOM and placement (CPL) files, in the format of JLC's KiCad guide
+# (https://jlcpcb.com/help/article/81-How-to-generate-the-BOM-and-Centroid-file-from-KiCAD).
+[bom]
+columns = ["Comment", "Designator", "Footprint", "JLCPCB Part #"]
+
+[cpl]
+columns = ["Designator", "Mid X", "Mid Y", "Layer", "Rotation"]
+top = "Top"
+bottom = "Bottom"
+# JLC reads bottom-side rotations as seen from below, so a part at R degrees on the bottom
+# goes in the file as (180 - R) before the corrections in rotations.toml are added.
+bottom_rotation = "180-minus"
+rotation_field = "JLCPCB Rotation Offset"   # per-part correction (degrees), replaces rotations.toml
+
+# Gerber and drill settings from JLC's KiCad guide
+# (https://jlcpcb.com/help/article/how-to-generate-gerber-and-drill-files-in-kicad-8).
+[gerbers]
+protel_extensions = true
+subtract_mask_from_silk = true
+plot_reference_designators = true
+plot_footprint_values = true
+check_zones = true                   # refill zones before plotting
+
+[drill]
+units = "mm"
+zeros = "decimal"
+origin = "abs"
+oval_holes = "alternate"             # "Use alternate drill mode" for slots
+merge_pth_npth = false
+map = "gerberx2"
+
+[templates]
+# `python tools/fabstack template --all` makes a template for every stackup with this many layers or fewer;
+# make others on demand (`python tools/fabstack template <ID>`).
+max_layers = 8

@@ -1,0 +1,120 @@
+# JLCPCB manufacturing capabilities used to generate KiCad design rules.
+#
+# Copied by hand from JLCPCB's capabilities page. JLC has no API for this, so
+# re-check the page when JLC announces changes, update the numbers and
+# `verified_on`, then regenerate the templates (`python tools/fabstack template --all`).
+#
+# All lengths in mm. Where JLC gives both an absolute minimum and a recommended /
+# no-extra-cost value, both are recorded: the "minimum" rules profile uses the
+# first, the "standard" profile (the default) the second.
+#
+# Which values become DRC rules and which are checked when the order files are made:
+# docs/jlcpcb.md ("What the rules check").
+
+source = "https://jlcpcb.com/capabilities/pcb-capabilities"
+verified_on = "2026-12-03"
+
+[trace]
+# Minimum track width = minimum track spacing.
+width_2layer_1oz = 0.10
+width_multilayer_1oz = 0.09        # "3 mil acceptable in BGA fan-outs"
+width_2layer_2oz = 0.16
+width_multilayer_2oz = 0.15
+# 2-layer heavy copper (no templates; listed for reference): 2.5 oz 0.2, 3.5 oz 0.25, 4.5 oz 0.3
+same_net_spacing = 0.25            # not a rule (KiCad doesn't check same-net spacing)
+width_tolerance = "±20%"
+
+[via]
+min_drill = 0.15
+min_diameter = 0.25
+min_annular = 0.05                 # "via diameter should be 0.1 mm (0.15 mm preferred) larger than the hole"
+preferred_annular = 0.075
+preferred_min_drill = 0.20
+# 0.1 mm holes / 0.2 mm vias only on boards up to 1.0 mm thick with ENIG or OSP (and they cost more)
+thin_board_min_drill = 0.10
+thin_board_min_diameter = 0.20
+thin_board_max_thickness = 1.0
+thin_board_finishes = ["ENIG", "OSP"]
+# "0.1 or 0.15 mm holes, and 0.2 or 0.25 mm holes with via diameter under 0.45 mm, cost more."
+standard_price_min_drill = 0.20
+standard_price_small_hole_limit = 0.30      # holes below this ...
+standard_price_small_hole_min_diameter = 0.45   # ... need a via at least this big to avoid the surcharge
+
+[pth]
+min_drill = 0.15
+max_drill = 6.3                    # larger holes are routed
+recommended_min_drill = 0.5        # "avoids mask/tin sticking in the hole"
+annular_2layer_1oz_min = 0.18
+annular_2layer_1oz_recommended = 0.25
+annular_multilayer_1oz_min = 0.15
+annular_multilayer_1oz_recommended = 0.20
+annular_2oz = 0.254
+hole_tolerance = "+0.13 / -0.08"
+
+[npth]
+min_drill = 0.50
+recommended_pad_annular = 0.45     # copper around an NPTH (not a rule)
+
+[slots]
+plated_min_width_2layer = 0.5
+plated_min_width_multilayer = 0.35
+npth_min_width = 1.0
+min_length_to_width = 2            # not a rule: KiCad can't express it
+
+[clearance]
+via_hole_to_via_hole = 0.2
+pad_hole_to_pad_hole = 0.45
+via_hole_to_track = 0.2
+pth_hole_to_track_min = 0.28
+pth_hole_to_track_recommended = 0.35
+npth_hole_to_track = 0.2
+inner_via_hole_to_copper = 0.2
+inner_pth_pad_to_copper = 0.3
+pad_to_track_1oz = 0.10            # 0.09 for BGA pads on multilayer boards
+smd_pad_to_pad = 0.15              # different nets
+copper_to_routed_edge = 0.2
+copper_to_vcut_edge = 0.4          # not a rule: KiCad can't tell a V-cut edge from a routed one
+pad_to_silkscreen = 0.15
+mask_opening_to_track = 0.09
+
+[pads]
+smd_min_size = 0.25                # 0.25 x 0.25 mm
+bga_min_diameter = 0.2
+bga_enig_below = 0.25              # BGA pads from 0.2 up to 0.25 mm need ENIG
+bga_pad_to_track_multilayer = 0.09
+
+[castellated]
+min_hole = 0.5
+min_hole_to_hole = 0.5
+min_hole_to_edge = 1.0             # not a rule (castellated holes sit on the edge)
+min_board = [10, 10]
+min_thickness = 0.6
+
+[silkscreen]
+min_line_width = 0.15              # "narrower characters are unidentifiable"
+min_text_height = 1.0
+text_width_to_height = "1:6"
+
+[soldermask]
+min_bridge = 0.10                  # green, red, yellow, blue, purple (1 oz)
+min_bridge_black_white = 0.13
+min_bridge_2oz = 0.20
+expansion = 0.0                    # 1:1 (LDI)
+thickness = 0.01                   # "ink thickness >= 10 um"
+epsilon_r = 3.8
+
+[board]
+# Checked when the order files are made (tools/fabstack order), not by DRC.
+min_size = [3, 3]
+max_size = { "1" = [606, 510], "2" = [670, 600], "4" = [663, 593], "6+" = [656, 586] }
+max_size_thin = [599, 497]         # boards under 0.8 mm
+thicknesses = [0.4, 0.6, 0.8, 1.0, 1.2, 1.6, 2.0]
+thicknesses_12_layers_up = [2.5]   # "2.5 mm and above are for 12+ layer PCBs only"
+thickness_tolerance = "±10% (>= 1.0 mm), ±0.1 mm below"
+outer_copper_oz_2layer = [1, 2, 2.5, 3.5, 4.5]
+outer_copper_oz_multilayer = [1, 2]
+inner_copper_oz = [0.5, 1, 2]      # 0.5 oz is the default
+finishes = ["HASL", "LeadFree-HASL", "ENIG", "OSP"]
+hasl_max_layers = 4                # no HASL on 6+ layer boards
+hasl_min_thickness = 0.6           # no HASL on boards 0.4 mm or thinner
+impedance_tolerance = "±10% (±5% on request), 4+ layers"

@@ -56,10 +56,15 @@ jobs:
         run: python3 tools/fablib render -o render
 
       - name: Prove the JLCPCB design rules with KiCad's DRC
-        run: python3 tools/jlcstack check
+        run: python3 tools/fabstack check
 
       - name: DRC every footprint against JLCPCB's rules (report)
-        run: python3 tools/jlcstack footprints --no-fail > render/footprint-drc.txt; tail -1 render/footprint-drc.txt
+        run: python3 tools/fabstack footprints --no-fail > render/footprint-drc.txt; tail -1 render/footprint-drc.txt
+
+      - name: Run the one-click order jobset (KiCad runs DRC, Gerbers, drill, then tools/fabstack order)
+        run: |
+          command -v python >/dev/null || ln -s "$(command -v python3)" /usr/local/bin/python
+          python3 -m unittest -v tools.tests.test_fabstack.TestOrderJobset tools.tests.test_fabstack.TestKiCadDrc
 
       - uses: actions/upload-artifact@v4
         if: always()
