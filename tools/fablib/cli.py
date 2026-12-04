@@ -475,7 +475,7 @@ def cmd_setup(args) -> int:
     from . import setup
 
     try:
-        pl = setup.plan(shortcuts=not args.no_shortcuts)
+        pl = setup.plan()
     except setup.SetupError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
@@ -484,15 +484,13 @@ def cmd_setup(args) -> int:
     for p in pl.problems:
         print(f"  PROBLEM: {p}")
     print()
-    if not pl.changes and not pl.shortcuts:
+    if not pl.changes:
         print("KiCad is already set up for this library. Nothing to do.")
         return 1 if pl.problems else 0
     for c in pl.changes:
         print(f"{c.path.name}:")
         for s in c.summary:
             print(f"    {s}")
-    for label, lnk, _, _ in pl.shortcuts:
-        print(f"shortcut: {label}")
     if args.confirm:
         try:
             args.write = input("\nMake these changes? [y/N] ").strip().lower() in ("y", "yes")
@@ -513,25 +511,8 @@ def cmd_setup(args) -> int:
     for d in done:
         print(f"  {d}")
     print("\nDone. Start KiCad: the library appears as '!fablabs-kicad-library' in the symbol, footprint and "
-          "design-block choosers, and File -> New Project from Template shows the JLCPCB templates.")
+          "design-block choosers, and File -> New Project from Template shows the JLCPCB board template.")
     return 1 if pl.problems else 0
-
-
-def cmd_update(args) -> int:
-    from . import setup
-
-    result = setup.update()
-    if result.message:
-        (setup.notify if args.notify else print)(result.message)
-    elif not args.notify:
-        print("Updated." if result.changed else "The library is up to date.")
-    return 0
-
-
-def cmd_launch(args) -> int:
-    from . import setup
-
-    return setup.launch(args.kicad_args, do_update=not args.no_update)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -627,17 +608,7 @@ def build_parser() -> argparse.ArgumentParser:
     st = sub.add_parser("setup", help="add this library and its templates to KiCad (dry run unless --write)")
     st.add_argument("--write", action="store_true", help="change KiCad's settings (close KiCad first)")
     st.add_argument("--confirm", action="store_true", help="show the changes, then ask before making them")
-    st.add_argument("--no-shortcuts", action="store_true", help="don't add the Windows Start-menu/log-in shortcuts")
     st.set_defaults(func=cmd_setup)
-
-    up = sub.add_parser("update", help="pull the latest library from GitHub if that is safe")
-    up.add_argument("--notify", action="store_true", help="report problems in a message box (for shortcuts)")
-    up.set_defaults(func=cmd_update)
-
-    la = sub.add_parser("launch", help="update the library, then start KiCad")
-    la.add_argument("--no-update", action="store_true")
-    la.add_argument("kicad_args", nargs="*", help="passed on to KiCad (e.g. a project file)")
-    la.set_defaults(func=cmd_launch)
     return p
 
 

@@ -30,6 +30,7 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 
 from .data import FINISHES, Data, Stackup
+from .jobset import file_name as jobset_file_name
 from .jobset import output_folder
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -84,6 +85,8 @@ class Board:
     outline: tuple[float, float, float, float] | None     # x0, y0, x1, y1
     min_via_drill: float | None
     min_pad_drill: float | None
+    # copper thicknesses and each dielectric's ply thicknesses, top to bottom (empty: no stackup in the board)
+    stack: tuple[tuple[float, ...], tuple[tuple[float, ...], ...]] = ((), ())
 
     @property
     def size(self) -> tuple[float, float]:
@@ -149,6 +152,29 @@ def _to_board(fx: float, fy: float, rot: float, pts):
     return [(fx + x * c + y * s, fy - x * s + y * c) for x, y in pts]
 
 
+def _stack(stack: sexpr.SList | None) -> tuple[tuple[float, ...], tuple[tuple[float, ...], ...]]:
+    """The board's physical stackup as thicknesses: what tells one of the fab's stackups from another."""
+    copper, dielectrics = [], []
+    for layer in (stack.lists("layer") if stack is not None else []):
+        plies = tuple(round(_f(n), 4) for n in layer.lists("thickness"))
+        if layer.get("type") == "copper":
+            copper.append(plies[0] if plies else 0.0)
+        elif layer.value(0, "").startswith("dielectric"):
+            dielectrics.append(plies)
+    return tuple(copper), tuple(dielectrics)
+
+
+def stackup_key(s: Stackup) -> tuple[tuple[float, ...], tuple[tuple[float, ...], ...]]:
+    return (tuple(round(c, 4) for c in s.copper),
+            tuple(tuple(round(t, 4) for _, t in x.plies) for x in s.dielectrics))
+
+
+def identify_stackup(d: Data, b: Board) -> list[Stackup]:
+    """The fab's stackups whose layers are the board's (two of JLC's have identical layers), default first."""
+    found = [s for s in d.stackups.values() if s.layers == b.layers and stackup_key(s) == b.stack]
+    return sorted(found, key=lambda s: (not s.default, s.id))
+
+
 def read_board(pcb: Path) -> Board:
     root = sexpr.load(pcb).root
     layers = sum(1 for n in (root.first("layers") or sexpr.SList()).lists()
@@ -198,7 +224,7 @@ def read_board(pcb: Path) -> Board:
         xs, ys = [p[0] for p in edge], [p[1] for p in edge]
         outline = (min(xs), min(ys), max(xs), max(ys))
     return Board(pcb, layers, thickness, finish, parts, outline, min(vias) if vias else None,
-                 min(pad_drills) if pad_drills else None)
+                 min(pad_drills) if pad_drills else None, _stack(stack))
 
 
 # --------------------------------------------------------------------------- BOM and placement
@@ -320,7 +346,7 @@ def _max_size(caps: dict, layers: int, thickness: float) -> list[float]:
     return board["max_size"][key]
 
 
-def check_board(d: Data, b: Board, s: Stackup | None, report: Report) -> None:
+def check_board(d: Data, b: Board, s: Stackup | None, report: Report, same: list[Stackup] = ()) -> None:
     caps = d.caps
     board = caps["board"]
     nominal = s.thickness if s else min(board["thicknesses"] + board.get("thicknesses_12_layers_up", []),
@@ -379,8 +405,9 @@ def check_board(d: Data, b: Board, s: Stackup | None, report: Report) -> None:
     if s:
         form.append(("Copper weight", f"{s.outer_oz:g} oz outer" + (f", {s.inner_oz:g} oz inner" if s.multilayer else "")))
         if s.multilayer:
+            others = "".join(f" (or {x.id}: the same layers)" for x in same)
             form.append(("Layer stackup", "No requirement" if s.id.endswith("-NOREQ") else
-                         s.id + (" (also the default)" if s.default else "")))
+                         s.id + (" (also the default)" if s.default else "") + others))
     form.append(("Castellated holes", f"Yes ({_refs(cast)})" if cast else "No"))
     if holes:
         form.append(("Min via hole / PTH", f"{_num(b.min_via_drill) if b.min_via_drill is not None else '-'} / "
@@ -474,19 +501,16 @@ def make_order(d: Data, project: Path | None, out: Path | None = None, skip_drc:
     if pro.exists():
         variables = json.loads(pro.read_text(encoding="utf-8")).get("text_variables", {}) or {}
     b = read_board(pcb)
-    s = None
-    sid = variables.get("FAB_STACKUP", "")
+    s, same = None, []
     if variables.get("FAB") and variables["FAB"] != d.name:
         report.warnings.append(f"the project is set up for {variables['FAB']}, not {d.name}")
-    elif sid:
-        s = d.stackups.get(sid)
-        if s is None:
-            report.warnings.append(f"stackup {sid} (text variable FAB_STACKUP) is not one of {d.name}'s")
-        elif s.layers != b.layers:
-            report.errors.append(f"the board has {b.layers} copper layers but stackup {sid} has {s.layers}")
-            s = None
-    elif b.layers > 2:
-        report.warnings.append("no stackup set: apply one with `python tools/fabstack apply` (or pick it on the order form)")
+    else:
+        found = identify_stackup(d, b)
+        if found:
+            s, same = found[0], found[1:]
+        elif b.layers > 2:
+            report.warnings.append(f"the board's stackup is not one of {d.name}'s: take one with Board Setup -> "
+                                   f"Import Settings from fabs/{d.fab}/stackups/ (or pick it on the order form)")
 
     if not skip_drc:
         drc = work / "drc.json"
@@ -494,7 +518,7 @@ def make_order(d: Data, project: Path | None, out: Path | None = None, skip_drc:
             report.errors.append(f"no DRC report ({drc}); run the order jobset, or pass --skip-drc")
         else:
             check_drc(drc, report)
-    check_board(d, b, s, report)
+    check_board(d, b, s, report, same)
     check_parts(d, b, report)
 
     gerbers = work / "gerbers"
@@ -504,6 +528,11 @@ def make_order(d: Data, project: Path | None, out: Path | None = None, skip_drc:
             report.errors.append(f"no Gerber files in {gerbers}; run the order jobset")
         elif not any(f.suffix.lower() in (".drl", ".xln") for f in gerber_files):
             report.errors.append("no drill files among the Gerbers")
+        else:
+            copper = sum(1 for f in gerber_files if f.stem.endswith("_Cu"))
+            if copper < b.layers:
+                report.errors.append(f"Gerbers for {copper} copper layers, but the board has {b.layers}: replace "
+                                     f"{jobset_file_name(d)} with the one in the library's templates/ folder")
     zip_path = work / f"{stem}-gerbers.zip"
     bom_path, cpl_path = work / f"{stem}-bom.csv", work / f"{stem}-cpl.csv"
     if report.errors:                       # nothing that could be uploaded by mistake

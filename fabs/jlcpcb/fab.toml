@@ -9,7 +9,7 @@
 
 name = "JLCPCB"
 rule_prefix = "JLC"                  # custom DRC rules are named "JLC: ..."
-template_prefix = "jlcpcb"           # templates/jlcpcb-<stackup id>/
+template_prefix = "jlcpcb"           # templates/jlcpcb/ and jlcpcb-order.kicad_jobset
 website = "https://jlcpcb.com"
 order_url = "https://cart.jlcpcb.com/quote"
 
@@ -50,7 +50,13 @@ oval_holes = "alternate"             # "Use alternate drill mode" for slots
 merge_pth_npth = false
 map = "gerberx2"
 
-[templates]
-# `python tools/fabstack template --all` makes a template for every stackup with this many layers or fewer;
-# make others on demand (`python tools/fabstack template <ID>`).
+[template]
+# The one project template, templates/jlcpcb/ (File -> New Project from Template), starts with this stackup.
+# Board Setup -> Import Settings with a stackup board (below) changes it.
+stackup = "JLC04161H-7628"
+
+[stackup_boards]
+# `python tools/fabstack boards --all` writes fabs/jlcpcb/stackups/<n>-layer/<ID>.kicad_pcb (+ .kicad_pro,
+# .kicad_dru) for every stackup with this many layers or fewer, for Board Setup -> Import Settings.
+# Make others on demand: `python tools/fabstack boards <ID>`.
 max_layers = 8

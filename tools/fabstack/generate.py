@@ -1,4 +1,10 @@
-"""Write KiCad 10 files for a fab stackup: board, project, custom rules, schematic, jobset, template info."""
+"""Write KiCad 10 files for a fab: the project template, and a stackup board for each stackup.
+
+* The template (templates/<prefix>/) is the one new projects start from: house netclasses, the fab's
+  design rules, the order jobset, and the fab's default stackup.
+* A stackup board (fabs/<fab>/stackups/<n>-layer/<ID>.kicad_pcb, with its .kicad_pro and .kicad_dru)
+  is what Board Setup -> Import Settings reads to move a board onto another stackup.
+"""
 
 from __future__ import annotations
 
@@ -7,7 +13,7 @@ import json
 import uuid
 from pathlib import Path
 
-from .data import FINISHES, Data, Options, Rules, Stackup, rules_for
+from .data import FABS_DIR, FINISHES, Data, Options, Rules, Stackup, rules_for
 from .jobset import file_name as jobset_file_name
 from .jobset import jobset_text
 
@@ -56,22 +62,43 @@ def describe(d: Data, s: Stackup, o: Options) -> str:
             f"{o.profile} rules")
 
 
-def title(d: Data, s: Stackup) -> str:
-    """The template's name in KiCad's New Project from Template dialog (sorted by it)."""
-    extra = ", no requirement" if s.id.endswith("-NOREQ") else (", default" if s.default else "")
-    return f"{d.name} {s.id} - {s.layers} layers, {s.thickness:g} mm, {s.copper_label()}{extra}"
+# The template's project files are board.kicad_pro etc. KiCad renames them to the new project's name;
+# it doesn't touch <prefix>-order.kicad_jobset, because that doesn't start with "board".
+TEMPLATE_NAME = "board"
 
 
-def template_folder(d: Data, s: Stackup, o: Options) -> str:
-    name = f"{d.cfg.get('template_prefix', d.fab)}-{s.id}"
+def prefix(d: Data) -> str:
+    return d.cfg.get("template_prefix", d.fab)
+
+
+def template_title(d: Data) -> str:
+    """The template's name in KiCad's New Project from Template dialog."""
+    return f"{d.name} board"
+
+
+def template_stackup(d: Data) -> Stackup:
+    """The stackup new projects start with (fab.toml [template] stackup)."""
+    sid = d.cfg.get("template", {}).get("stackup")
+    if sid not in d.stackups:
+        raise SystemExit(f"fabs/{d.fab}/fab.toml [template] stackup = {sid!r} is not one of {d.name}'s stackups")
+    return d.stackups[sid]
+
+
+def board_name(s: Stackup, o: Options) -> str:
+    """A stackup board's file name (no extension): the stackup ID, then any options that aren't the defaults."""
     default = Options()
-    if o.profile != default.profile:
-        name += f"-{o.profile}"
-    if o.finish != default.finish:
-        name += f"-{o.finish}"
-    if o.mask != default.mask:
-        name += f"-{o.mask}"
-    return name
+    extra = [v for v, base in ((o.profile, default.profile), (o.finish, default.finish), (o.mask, default.mask))
+             if v != base]
+    return "-".join([s.id, *extra])
+
+
+def boards_dir(d: Data) -> Path:
+    return FABS_DIR / d.fab / "stackups"
+
+
+def board_path(d: Data, s: Stackup, o: Options, out_dir: Path | None = None) -> Path:
+    """Where a stackup's board goes: fabs/<fab>/stackups/<n>-layer/<ID>.kicad_pcb."""
+    return (out_dir or boards_dir(d)) / f"{s.layers}-layer" / f"{board_name(s, o)}.kicad_pcb"
 
 
 # --------------------------------------------------------------------------- board
@@ -119,15 +146,18 @@ def board_thickness(d: Data, s: Stackup) -> float:
     return round(s.total(d.caps["soldermask"]["thickness"]), 4)
 
 
-def board_text(d: Data, s: Stackup, o: Options) -> str:
+def board_text(d: Data, s: Stackup, o: Options, describe_stackup: bool = True) -> str:
+    """The board. The template's title block doesn't name the stackup: Import Settings would leave it stale."""
     caps_file = f"fabs/{d.fab}/capabilities.toml"
+    comments = ([f"\t\t(comment 1 {_q(describe(d, s, o))})",
+                 f"\t\t(comment 2 {_q(f'Rules from {caps_file}, checked ' + d.caps['verified_on'])})"]
+                if describe_stackup else [])
     lines = ["(kicad_pcb", f"\t(version {PCB_VERSION})", '\t(generator "fabstack")', '\t(generator_version "10.0")',
              "\t(general", f"\t\t(thickness {_n(board_thickness(d, s))})", "\t\t(legacy_teardrops no)", "\t)",
              '\t(paper "A4")',
              "\t(title_block",
              f"\t\t(company {_q(o.company)})",
-             f"\t\t(comment 1 {_q(describe(d, s, o))})",
-             f"\t\t(comment 2 {_q(f'Rules from {caps_file}, checked ' + d.caps['verified_on'])})",
+             *comments,
              "\t)",
              "\t(layers"]
     for lid, name in copper_layers(s.layers):
@@ -177,8 +207,10 @@ def netclasses_for(rules: Rules) -> list[dict]:
     return out
 
 
-def text_variables(d: Data, s: Stackup) -> dict:
-    return {"FAB": d.name, "FAB_STACKUP": s.id}
+def text_variables(d: Data) -> dict:
+    """The order step reads FAB. The stackup is not a variable: it is read from the board, which Import
+    Settings changes (it doesn't touch text variables)."""
+    return {"FAB": d.name}
 
 
 def project_dict(d: Data, s: Stackup, o: Options, name: str, rules: Rules) -> dict:
@@ -208,7 +240,7 @@ def project_dict(d: Data, s: Stackup, o: Options, name: str, rules: Rules) -> di
         },
         "pcbnew": {"page_layout_descr_file": ""},
         "sheets": [],
-        "text_variables": text_variables(d, s),
+        "text_variables": text_variables(d),
     }
 
 
@@ -252,27 +284,23 @@ def dru_text(d: Data, s: Stackup, o: Options, rules: Rules) -> str:
 
 # --------------------------------------------------------------------------- schematic + template meta
 
-def schematic_text(d: Data, s: Stackup, o: Options) -> str:
+def schematic_text(d: Data, o: Options) -> str:
     return "\n".join([
         "(kicad_sch", f"\t(version {SCH_VERSION})", '\t(generator "eeschema")', '\t(generator_version "9.0")',
-        f'\t(uuid "{uuid.uuid5(uuid.NAMESPACE_URL, f"fabstack:{d.fab}:{s.id}")}")',   # stable: regenerating changes nothing
+        f'\t(uuid "{uuid.uuid5(uuid.NAMESPACE_URL, f"fabstack:{d.fab}:template")}")',   # stable: regenerating changes nothing
         '\t(paper "A4")',
-        "\t(title_block", f"\t\t(company {_q(o.company)})", f"\t\t(comment 1 {_q(describe(d, s, o))})", "\t)",
+        "\t(title_block", f"\t\t(company {_q(o.company)})", "\t)",
         "\t(lib_symbols)", "\t(sheet_instances", '\t\t(path "/"', '\t\t\t(page "1")', "\t\t)", "\t)",
         "\t(embedded_fonts no)", ")", ""])
 
 
-def order_note(d: Data, s: Stackup) -> str:
-    if s.derived:
-        return f"<p><b>Derived stackup:</b> {html.escape(s.note)}.</p>"
-    if s.id.endswith("-NOREQ"):
-        return (f"<p>{d.name}'s stackup when you ask for none: order with <b>Impedance control &rarr; No</b> "
-                "(or \"No requirement\").</p>")
-    note = f"<p>Order the board with stackup <b>{html.escape(s.id)}</b> (Impedance control &rarr; specified stackup)"
-    return note + (", or with no requirement: this is also the default.</p>" if s.default else ".</p>")
+# What to tick in Board Setup -> Import Settings to take a stackup board's settings.
+IMPORT_OPTIONS = ["Board layers and physical stackup", "Solder mask/paste defaults", "Design rule constraints",
+                  "Predefined track & via dimensions", "Custom rules", "Violation severities"]
 
 
 def info_html(d: Data, s: Stackup, o: Options, rules: Rules) -> str:
+    """meta/info.html: what KiCad's New Project from Template dialog shows."""
     rows = []
     for k, name in enumerate(_copper_names(s.layers)):
         rows.append(f"<tr><td>{name}</td><td>copper</td><td>{_n(s.copper[k])}</td></tr>")
@@ -284,17 +312,26 @@ def info_html(d: Data, s: Stackup, o: Options, rules: Rules) -> str:
     laminate = d.material_set(s.layers)
     src = d.sources.get(s.source, {})
     when = src.get("fetched_on") or src.get("verified_on") or ""
-    summary = (f"{s.layers} layers, {s.thickness:g} mm, {s.copper_label()} copper, {laminate}. "
-               f"{o.finish}, {o.profile} design rules from {d.name}'s capabilities, and a jobset for the order files.")
+    boards = f"fabs/{d.fab}/stackups"
+    copper = f"{s.copper_label()} copper"
+    summary = (f"{d.name}'s design rules, our netclasses and a jobset for the order files. Starts as {s.id} "
+               f"({s.layers} layers, {s.thickness:g} mm, {copper}); for another stackup use "
+               f"Board Setup > Import Settings with a board from {boards}/.")
     return f"""<html>
   <head>
-    <title>{html.escape(title(d, s))}</title>
+    <title>{html.escape(template_title(d))}</title>
     <meta name="description" content="{html.escape(summary)}">
   </head>
   <body>
-    <h1>{html.escape(d.name)} {html.escape(s.id)}</h1>
-    <h2>{s.layers} layers, {s.thickness:g} mm, {html.escape(s.copper_label())} copper, {o.finish}, {o.profile} design rules</h2>
-    {order_note(d, s)}
+    <h1>{html.escape(template_title(d))}</h1>
+    <p>{html.escape(d.name)}'s design rules ({o.profile}), {o.finish}, our netclasses, and a jobset that makes
+       the order files. It starts with stackup <b>{html.escape(s.id)}</b>: {s.layers} layers, {s.thickness:g} mm,
+       {html.escape(copper)}{f", {html.escape(d.name)}'s default" if s.default else ""}.</p>
+    <h3>Another stackup or layer count</h3>
+    <p>In the PCB editor: <b>File &rarr; Board Setup &rarr; Import Settings&hellip;</b>, choose
+       <code>{boards}/&lt;layers&gt;-layer/&lt;stackup ID&gt;.kicad_pcb</code> in the library, tick
+       {html.escape(", ".join(IMPORT_OPTIONS))}, and click <b>Import Settings</b>.</p>
+    <h3>Stackup {html.escape(s.id)}</h3>
     <table border="1" cellpadding="3">
       <tr><th>Layer</th><th>Type</th><th>mm</th></tr>
       {''.join(rows)}
@@ -311,25 +348,49 @@ def info_html(d: Data, s: Stackup, o: Options, rules: Rules) -> str:
 """
 
 
-# --------------------------------------------------------------------------- template folder
+# --------------------------------------------------------------------------- the template and the stackup boards
+
+def _project_json(d: Data, s: Stackup, o: Options, name: str, rules: Rules) -> str:
+    return json.dumps(project_dict(d, s, o, name, rules), indent=2) + "\n"
+
 
 def template_files(d: Data, s: Stackup, o: Options, name: str | None = None) -> dict[str, str]:
-    name = name or s.id
+    name = name or TEMPLATE_NAME
     rules = rules_for(d, s, o)
     return {
-        f"{name}.kicad_pcb": board_text(d, s, o),
-        f"{name}.kicad_pro": json.dumps(project_dict(d, s, o, name, rules), indent=2) + "\n",
+        f"{name}.kicad_pcb": board_text(d, s, o, describe_stackup=False),
+        f"{name}.kicad_pro": _project_json(d, s, o, name, rules),
         f"{name}.kicad_dru": dru_text(d, s, o, rules),
-        f"{name}.kicad_sch": schematic_text(d, s, o),
-        jobset_file_name(d): jobset_text(d, s),
+        f"{name}.kicad_sch": schematic_text(d, o),
+        jobset_file_name(d): jobset_text(d),
         "meta/info.html": info_html(d, s, o, rules),
     }
 
 
 def write_template(d: Data, s: Stackup, o: Options, out_dir: Path, folder_name: str | None = None,
                    name: str | None = None) -> Path:
-    folder = out_dir / (folder_name or template_folder(d, s, o))
+    """A project template (also the starting point of the boards the checks and tests build)."""
+    folder = out_dir / (folder_name or prefix(d))
     (folder / "meta").mkdir(parents=True, exist_ok=True)
     for rel, text in template_files(d, s, o, name).items():
         (folder / rel).write_text(text, encoding="utf-8", newline="\n")
     return folder
+
+
+def board_files(d: Data, s: Stackup, o: Options) -> dict[str, str]:
+    """A stackup board: what Import Settings reads (it needs the .kicad_pro next to the board)."""
+    name = board_name(s, o)
+    rules = rules_for(d, s, o)
+    return {
+        f"{name}.kicad_pcb": board_text(d, s, o),
+        f"{name}.kicad_pro": _project_json(d, s, o, name, rules),
+        f"{name}.kicad_dru": dru_text(d, s, o, rules),
+    }
+
+
+def write_board(d: Data, s: Stackup, o: Options, out_dir: Path | None = None) -> Path:
+    pcb = board_path(d, s, o, out_dir)
+    pcb.parent.mkdir(parents=True, exist_ok=True)
+    for rel, text in board_files(d, s, o).items():
+        (pcb.parent / rel).write_text(text, encoding="utf-8", newline="\n")
+    return pcb

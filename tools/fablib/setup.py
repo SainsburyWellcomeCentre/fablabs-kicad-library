@@ -1,9 +1,7 @@
-"""Set KiCad up to use this library, and keep the clone up to date.
+"""Set KiCad up to use this library.
 
     python tools/fablib setup            # show what would change (dry run)
     python tools/fablib setup --write    # do it (close KiCad first)
-    python tools/fablib update           # pull the library if that is safe
-    python tools/fablib launch           # update, then start KiCad
 
 `setup` changes KiCad's own settings, in its user configuration folder:
 
@@ -11,13 +9,7 @@
   KICAD_USER_TEMPLATE_DIR (its templates/ folder);
 * sym-lib-table, fp-lib-table, design-block-lib-table - one row each for this library.
 
-On Windows it also adds two shortcuts: "KiCad 10 (FabLabs)" in the Start menu, which
-updates the library and then starts KiCad, and an update at log-in. Each file it changes
-is backed up first, next to the original, as <name>.fablabs-backup.
-
-`update` never loses work. It only pulls when the clone is on `main`; it fast-forwards when
-you have no commits of your own, rebases your unpushed commits when nothing is uncommitted,
-and otherwise only tells you what to do.
+Each file it changes is backed up first, next to the original, as <name>.fablabs-backup.
 """
 
 from __future__ import annotations
@@ -42,7 +34,6 @@ KICAD_MIN_FOR_JOBSETS = (10, 0, 5)
 LIB_NAME = "!fablabs-kicad-library"
 PATH_VAR = "FABLABS_KICAD_LIBRARY"
 TEMPLATE_VAR = "KICAD_USER_TEMPLATE_DIR"
-BRANCH = "main"
 TITLE = "FabLabs KiCad library"
 TABLES = [  # (file, root node, library folder)
     ("sym-lib-table", "sym_lib_table", f"{LIB_NAME}.kicad_symdir"),
@@ -149,7 +140,6 @@ class Change:
 @dataclass
 class Plan:
     changes: list[Change] = field(default_factory=list)
-    shortcuts: list[tuple[str, Path, str, str]] = field(default_factory=list)   # (label, .lnk, target, args)
     notes: list[str] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
 
@@ -223,24 +213,7 @@ def plan_table(config: Path, file: str, root: str, folder: str) -> Change | None
     return Change(path, [f"add {LIB_NAME} -> {uri}"], new)
 
 
-def plan_shortcuts(repo: Path, bin_dir: Path | None) -> list[tuple[str, Path, str, str]]:
-    if platform.system() != "Windows" or not bin_dir:
-        return []
-    pythonw = bin_dir / "pythonw.exe"
-    if not pythonw.exists():
-        return []
-    appdata = Path(os.environ["APPDATA"])
-    programs = appdata / "Microsoft" / "Windows" / "Start Menu" / "Programs"
-    tool = repo / "tools" / "fablib"
-    return [
-        (f"Start menu: KiCad {KICAD_VERSION} (FabLabs) - updates the library, then starts KiCad",
-         programs / f"KiCad {KICAD_VERSION} (FabLabs).lnk", str(pythonw), f'"{tool}" launch'),
-        ("Log-in: update the library",
-         programs / "Startup" / "FabLabs KiCad library update.lnk", str(pythonw), f'"{tool}" update --notify'),
-    ]
-
-
-def plan(repo: Path = REPO_ROOT, config: Path | None = None, shortcuts: bool = True) -> Plan:
+def plan(repo: Path = REPO_ROOT, config: Path | None = None) -> Plan:
     config = config or kicad_config_dir()
     pl = Plan()
     bin_dir = kicad_bin_dir()
@@ -256,10 +229,7 @@ def plan(repo: Path = REPO_ROOT, config: Path | None = None, shortcuts: bool = T
     else:
         pl.problems.append(f"KiCad {KICAD_VERSION} was not found (install it from https://www.kicad.org/download/)")
     git = git_exe()
-    if not git:
-        pl.problems.append("Git is not on PATH. Install Git for Windows (https://git-scm.com/download/win); "
-                           "GitHub Desktop alone is not enough for the automatic updates")
-    else:
+    if git:
         name = subprocess.run([git, "config", "user.name"], capture_output=True, text=True).stdout.strip()
         if not name:
             pl.notes.append('Git has no user name yet: run  git config --global user.name "Your Name"  '
@@ -276,33 +246,12 @@ def plan(repo: Path = REPO_ROOT, config: Path | None = None, shortcuts: bool = T
         c = plan_table(config, file, root, folder)
         if c:
             pl.changes.append(c)
-    if shortcuts:
-        pl.shortcuts = [s for s in plan_shortcuts(repo, bin_dir) if not s[1].exists()]
     return pl
 
 
 # --------------------------------------------------------------------------- applying
 
-def _make_shortcut(lnk: Path, target: str, args: str, workdir: Path, icon: str | None) -> None:
-    lnk.parent.mkdir(parents=True, exist_ok=True)
-
-    def ps_quote(s: str) -> str:
-        return "'" + s.replace("'", "''") + "'"
-
-    script = (
-        "$s = (New-Object -ComObject WScript.Shell).CreateShortcut(" + ps_quote(str(lnk)) + ");"
-        f"$s.TargetPath = {ps_quote(target)}; $s.Arguments = {ps_quote(args)};"
-        f"$s.WorkingDirectory = {ps_quote(str(workdir))};"
-        + (f"$s.IconLocation = {ps_quote(icon)};" if icon else "")
-        + f"$s.Description = {ps_quote(TITLE)}; $s.Save()"
-    )
-    p = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
-                       capture_output=True, text=True, timeout=60)
-    if p.returncode:
-        raise SetupError(f"could not create {lnk}: {(p.stderr or p.stdout).strip()[:300]}")
-
-
-def apply(pl: Plan, repo: Path = REPO_ROOT) -> list[str]:
+def apply(pl: Plan) -> list[str]:
     running = running_kicad()
     if running:
         raise SetupError(f"KiCad is running ({', '.join(running)}). Close every KiCad window, then run setup again: "
@@ -316,96 +265,4 @@ def apply(pl: Plan, repo: Path = REPO_ROOT) -> list[str]:
         c.path.parent.mkdir(parents=True, exist_ok=True)
         c.path.write_text(c.new_text, encoding="utf-8", newline="\n")
         done.append(f"updated {c.path}")
-    bin_dir = kicad_bin_dir()
-    icon = str(bin_dir / "kicad.exe") if bin_dir and (bin_dir / "kicad.exe").exists() else None
-    for label, lnk, target, args in pl.shortcuts:
-        _make_shortcut(lnk, target, args, repo, icon)
-        done.append(f"created {lnk}")
     return done
-
-
-# --------------------------------------------------------------------------- update / launch
-
-@dataclass
-class UpdateResult:
-    changed: bool = False
-    message: str = ""          # something the user should know (empty = all fine)
-
-
-def update(repo: Path = REPO_ROOT, timeout: int = 30) -> UpdateResult:
-    git = git_exe()
-    if not git:
-        return UpdateResult(message="Git is not installed, so the library can't update itself. "
-                                    "Install Git for Windows: https://git-scm.com/download/win")
-
-    def g(*args: str, t: int = timeout) -> subprocess.CompletedProcess:
-        return subprocess.run([git, "-C", str(repo), *args], capture_output=True, text=True, timeout=t,
-                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-
-    try:
-        if g("fetch", "--quiet", "origin", BRANCH).returncode:
-            return UpdateResult()                      # offline or GitHub unreachable: use what we have
-        branch = g("rev-parse", "--abbrev-ref", "HEAD").stdout.strip()
-        counts = g("rev-list", "--left-right", "--count", f"origin/{BRANCH}...HEAD").stdout.split()
-        behind, ahead = (int(counts[0]), int(counts[1])) if len(counts) == 2 else (0, 0)
-        dirty = [ln[3:] for ln in g("status", "--porcelain", "--untracked-files=no").stdout.splitlines()]
-        if branch != BRANCH:
-            if behind:
-                return UpdateResult(message=f"The library is on branch '{branch}', so it was not updated. "
-                                            f"'{BRANCH}' has {behind} new change(s): switch back to '{BRANCH}' to get them.")
-            return UpdateResult()
-        if not behind:
-            if ahead:
-                return UpdateResult(message=f"You have {ahead} library commit(s) that are not on GitHub yet. "
-                                            "Push them so the others get them.")
-            return UpdateResult()
-        if not ahead:
-            r = g("merge", "--ff-only", "--quiet", f"origin/{BRANCH}")
-            if r.returncode:
-                files = ", ".join(dirty[:5]) + (" ..." if len(dirty) > 5 else "")
-                return UpdateResult(message=f"{behind} library change(s) on GitHub were not pulled: they touch files "
-                                            f"you have changed ({files}). Commit or discard your changes, then pull.")
-            return UpdateResult(changed=True)
-        if dirty:
-            return UpdateResult(message=f"{behind} library change(s) on GitHub were not pulled, because you have "
-                                        f"{ahead} unpushed commit(s) and uncommitted changes. Commit, then pull and push.")
-        r = g("rebase", "--quiet", f"origin/{BRANCH}")
-        if r.returncode:
-            g("rebase", "--abort")
-            return UpdateResult(message=f"{behind} library change(s) on GitHub conflict with your {ahead} unpushed "
-                                        "commit(s). Nothing was changed. Pull and resolve the conflict in GitHub Desktop.")
-        return UpdateResult(changed=True, message=f"Updated the library. You still have {ahead} commit(s) to push.")
-    except subprocess.TimeoutExpired:
-        return UpdateResult()
-
-
-def notify(message: str) -> None:
-    """Show a message box on Windows (the update runs without a console); print elsewhere."""
-    if platform.system() == "Windows":
-        try:
-            import ctypes
-
-            ctypes.windll.user32.MessageBoxW(None, message, TITLE, 0x40 | 0x1000 | 0x10000)  # info, system-modal, foreground
-            return
-        except (AttributeError, OSError):
-            pass
-    print(message)
-
-
-def launch(extra_args: list[str], repo: Path = REPO_ROOT, do_update: bool = True) -> int:
-    if do_update:
-        result = update(repo)
-        if result.message:
-            notify(result.message)
-    bin_dir = kicad_bin_dir()
-    exe = None
-    if bin_dir:
-        for name in ("kicad.exe", "kicad"):
-            if (bin_dir / name).exists():
-                exe = bin_dir / name
-    if exe is None:
-        notify(f"KiCad {KICAD_VERSION} was not found.")
-        return 1
-    flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-    subprocess.Popen([str(exe), *extra_args], cwd=str(Path.home()), creationflags=flags, close_fds=True)
-    return 0

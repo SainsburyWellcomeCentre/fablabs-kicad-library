@@ -2,7 +2,8 @@
 #
 # Copied by hand from JLCPCB's capabilities page. JLC has no API for this, so
 # re-check the page when JLC announces changes, update the numbers and
-# `verified_on`, then regenerate the templates (`python tools/fabstack template --all`).
+# `verified_on`, then regenerate the stackup boards and the template
+# (`python tools/fabstack boards --all`, then `python tools/fabstack template`).
 #
 # All lengths in mm. Where JLC gives both an absolute minimum and a recommended /
 # no-extra-cost value, both are recorded: the "minimum" rules profile uses the

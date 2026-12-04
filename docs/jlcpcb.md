@@ -9,38 +9,58 @@ We order our boards from JLCPCB, so every board should use one of JLC's stackups
 | [`fabs/jlcpcb/stackups-impedance.toml`](../fabs/jlcpcb/stackups-impedance.toml) | All 577 of JLC's 4- to 32-layer stackups (layer thicknesses and glass styles), fetched from JLC: see [Keeping the data current](#keeping-the-data-current) |
 | [`fabs/jlcpcb/stackups.toml`](../fabs/jlcpcb/stackups.toml) | What JLC's stackup data leaves out: the laminates' dielectric constants, and the 2-layer boards |
 | [`fabs/jlcpcb/rotations.toml`](../fabs/jlcpcb/rotations.toml) | Pick-and-place rotation corrections for our footprints |
-| [`templates/`](../templates) | A KiCad 10 project template for every stackup up to 8 layers (415) |
-| `tools/fabstack` | Lists stackups, makes templates, applies a stackup to an existing project, and makes the order files |
+| [`templates/jlcpcb/`](../templates/jlcpcb) | The KiCad 10 project template every new board starts from |
+| [`fabs/jlcpcb/stackups/`](../fabs/jlcpcb/stackups) | A board for each stackup up to 8 layers (415), to take its stackup and rules with *Board Setup → Import Settings* |
+| `tools/fabstack` | Lists stackups, writes the template and the stackup boards, applies a stackup to an existing project, and makes the order files |
 
-## What a template sets
+## What the template sets
 
-- **Board stackup**: every copper and dielectric layer with JLC's thicknesses, glass styles and dielectric constants (NP-155F up to 8 layers, S1000-2M above), so board thickness, KiCad's impedance calculator and the 3D view are right.
+- **Board stackup**: JLC04161H-7628 (4 layers, 1.6 mm, JLC's default and cheapest), with JLC's thicknesses, glass styles and dielectric constants, so board thickness, KiCad's impedance calculator and the 3D view are right. Every other stackup is one import away: see [Changing the stackup](#changing-the-stackup).
 - **Design rules** (Board Setup → Constraints): minimum track/space, via size and drill, annular ring, hole-to-hole, copper-to-edge, silkscreen text, solder-mask expansion and minimum dam.
 - **Custom rules** (`.kicad_dru`) for JLC limits KiCad has no setting for: see [What the rules check](#what-the-rules-check).
 - **Track and via presets**, and two netclasses: `Default` (0.2 mm track and clearance, 0.6 mm via) and `Power` (0.5 mm / 0.8 mm), with `GND`, `+…`, `VBUS`, `VIN…`, `VCC…` and `VDD…` nets in `Power`.
-- The **order jobset** `jlcpcb-order.kicad_jobset` (see [Ordering](#ordering)).
-- The text variables `${FAB}` and `${FAB_STACKUP}`, which the order step reads and the title block shows.
+- The **order jobset** `jlcpcb-order.kicad_jobset` (see [Ordering](#ordering)). It works for any layer count.
+- The text variable `${FAB}`, which the order step reads.
 
 ## Starting a new board
 
-`setup.cmd` points KiCad at `templates/` (the `KICAD_USER_TEMPLATE_DIR` path). Use **File → New Project from Template…**, open the *User Templates* tab and pick a stackup. Templates are named by JLC's stackup ID: `JLC04161H-7628` is 4 layers, 1.6 mm, 1 oz outer, half-ounce (H) inner copper, with 7628 prepreg; the letter after the prepreg (A, B, …) is a variant. The description under each says the layer count, thickness and copper.
+`setup.cmd` points KiCad at `templates/` (the `KICAD_USER_TEMPLATE_DIR` path). Use **File → New Project from Template…**, open the *User Templates* tab and pick **JLCPCB board**. It starts as a 4-layer JLC04161H-7628 board; if you want something else, change the stackup straight away (below).
 
-| Template | Use it for |
+## Changing the stackup
+
+In the PCB editor: **File → Board Setup → Import Settings…**, choose `fabs/jlcpcb/stackups/<layers>-layer/<stackup ID>.kicad_pcb` in your clone of the library, tick
+
+- Board layers and physical stackup
+- Solder mask/paste defaults
+- Design rule constraints
+- Predefined track & via dimensions
+- Custom rules
+- Violation severities
+
+and click **Import Settings**, then **OK**. This changes the layer count too. Leave *Net classes* unticked: every stackup has the same netclasses as the template, and importing them would replace any of your own. *Custom rules* replaces the board's `.kicad_dru`, so copy back any rules you added yourself (such as the [high-voltage rule](#what-the-rules-check)).
+
+Nothing else needs changing: the jobset works for any layer count, and the order step reads the stackup from the board.
+
+Stackup IDs are JLC's: `JLC04161H-7628` is 4 layers, 1.6 mm, 1 oz outer, half-ounce (H) inner copper, with 7628 prepreg; the letter after the prepreg (A, B, …) is a variant.
+
+| Stackup | Use it for |
 |---|---|
-| `JLC-2L-1.6mm-1oz` | Most 2-layer boards (`-2oz` for heavy current) |
-| `JLC04161H-7628` | 4 layers: JLC's default stackup, the cheapest |
-| `JLC04161H-3313`, `JLC04161H-2116` | 4 layers with thinner prepreg: narrower 50 Ω / 90 Ω tracks (USB, Ethernet) |
-| `JLC04161H-1080` | 4 layers with the thinnest prepreg: the narrowest impedance tracks |
-| `JLC06161H-NOREQ` | 6 layers: what JLC builds when you ask for no particular stackup |
-| `JLC08161H-2116` | 8 layers: JLC's default |
+| `2-layer/JLC-2L-1.6mm-1oz` | Most 2-layer boards (`-2oz` for heavy current) |
+| `4-layer/JLC04161H-7628` | 4 layers: JLC's default stackup, the cheapest (the template's) |
+| `4-layer/JLC04161H-3313`, `JLC04161H-2116` | 4 layers with thinner prepreg: narrower 50 Ω / 90 Ω tracks (USB, Ethernet) |
+| `4-layer/JLC04161H-1080` | 4 layers with the thinnest prepreg: the narrowest impedance tracks |
+| `6-layer/JLC06161H-NOREQ` | 6 layers: what JLC builds when you ask for no particular stackup |
+| `8-layer/JLC08161H-2116` | 8 layers: JLC's default |
 
-`-NOREQ` marks JLC's "No requirement" stackup where it differs from every named one; where it matches one, that template's description ends in "default". `python tools/fabstack list --layers 6 --thickness 1.6` lists the alternatives with their layers, and `python tools/fabstack show <ID>` shows the rules a stackup gets.
+`-NOREQ` marks JLC's "No requirement" stackup where it differs from every named one. `python tools/fabstack list --layers 6 --thickness 1.6` lists the alternatives with their layers (and which are JLC's default), and `python tools/fabstack show <ID>` shows the rules a stackup gets.
 
-Need 10 layers or more, or a template with other options? `python tools/fabstack template <ID> [--profile minimum] [--finish HASL] [--mask black]` writes `templates/jlcpcb-<ID>[-options]/`.
+Need 10 layers or more, or other options? `python tools/fabstack boards <ID> [--profile minimum] [--finish HASL] [--mask black]` writes `fabs/jlcpcb/stackups/<layers>-layer/<ID>[-options].kicad_pcb` to import.
 
 ## Moving an existing board onto a JLC stackup
 
-**Same number of copper layers:** close the project in KiCad, then run
+Import Settings (above) works for any board. Then copy `templates/jlcpcb/jlcpcb-order.kicad_jobset` into the project folder for the one-click order files.
+
+**From the command line (same number of copper layers)**, keeping your own custom rules: close the project in KiCad, then run
 
 ```powershell
 python tools/fabstack apply C:\path\to\myboard.kicad_pro JLC04161H-7628           # dry run: shows what changes
@@ -52,11 +72,9 @@ It backs the files up to `myboard-backups\fabstack-<time>\`, then:
 - sets the DRC limits, and adds JLC's track and via sizes to your presets (your own presets stay);
 - adds the `Default`/`Power` netclasses if they are missing, without moving any of your nets into them;
 - rewrites the `JLC…` rules in `myboard.kicad_dru`, keeping any rules of your own;
-- adds (or replaces) `jlcpcb-order.kicad_jobset`, and sets `${FAB}` / `${FAB_STACKUP}`.
+- adds (or replaces) `jlcpcb-order.kicad_jobset`, and sets `${FAB}`.
 
 Run DRC afterwards.
-
-**Different number of layers, or if you prefer the GUI:** in the PCB editor use **File → Board Setup → Import Settings…**, choose `templates/jlcpcb-<ID>/<ID>.kicad_pcb`, and tick the layers/stackup, constraints, track & via sizes and netclasses. Then copy the template's `<ID>.kicad_dru` next to your board as `myboard.kicad_dru`, and its `jlcpcb-order.kicad_jobset`.
 
 ## Ordering
 
@@ -80,7 +98,8 @@ Everything lands in `jlcpcb-order/` next to the project:
 Things to know:
 
 - **KiCad 10.0.5 or later** is needed: earlier 10.0 versions mangle the jobset's command. `setup.cmd` warns if yours is older. `setup.cmd` also sets `FABLABS_KICAD_LIBRARY`, which the jobset uses to find the tool.
-- **Stackup:** for 4 or more layers, choose the stackup ID from `order-check.txt` on the order form (*Impedance control → specified stackup*), or *No requirement* for a `-NOREQ` board.
+- **Stackup:** the order step recognises the board's stackup from its layers (Board Setup → Board Stackup). For 4 or more layers, choose the stackup ID from `order-check.txt` on the order form (*Impedance control → specified stackup*), or *No requirement* for a `-NOREQ` board. If you edit the stackup by hand it no longer matches one of JLC's, and `order-check.txt` warns.
+- **Gerbers:** if they miss one of the board's copper layers (an edited jobset), the order stops: replace the project's `jlcpcb-order.kicad_jobset` with the one in `templates/jlcpcb/`.
 - **Part numbers** come from each footprint's `JLCPCB Part #` field (our symbols carry it). Parts without one are left out of the BOM's assembly and listed as a warning. *Extended* parts are counted, since each adds a loading fee. Parts marked *Do not populate* or *Exclude from BOM* are left out; *Exclude from position files* keeps them out of the CPL only.
 - **Rotations:** JLC's part models are not always turned the way our footprints are, so `rotations.toml` corrects some packages (SOT-23, SOIC, QFN …). These values come from community data and are **not yet confirmed on one of our orders**, so `order-check.txt` lists every part they touch. Check each part's orientation and pin 1 in JLC's placement preview; when one is right (or you fix it there), record the value in `rotations.toml` with `verified = true`. A footprint's own `JLCPCB Rotation Offset` field overrides the table for that part. Footprints converted from JLC's library (easyeda2kicad) are already in JLC's orientation and are not corrected.
 - **Placement** uses each footprint's origin, which our library puts at the part's centre. Footprints from elsewhere (often through-hole connectors, with the origin on pin 1) may need moving in JLC's preview.
@@ -91,7 +110,7 @@ Things to know:
 `standard` (the default) uses JLC's recommended values and avoids their small-via surcharge. Use it unless a design really needs smaller features. `minimum` uses JLC's absolute limits, which cost more and give lower yield; on boards up to 1.0 mm with ENIG or OSP it also allows JLC's 0.1 mm holes and 0.2 mm vias.
 
 ```powershell
-python tools/fabstack template JLC04161H-1080 --profile minimum           # writes templates/jlcpcb-JLC04161H-1080-minimum/
+python tools/fabstack boards JLC04161H-1080 --profile minimum     # writes fabs/jlcpcb/stackups/4-layer/JLC04161H-1080-minimum.kicad_pcb to import
 python tools/fabstack apply myboard.kicad_pro JLC04161H-1080 --profile minimum --write
 ```
 
@@ -149,10 +168,10 @@ Stackups whose layers are incomplete or don't add up to the board thickness are 
 
 Then:
 
-1. `python tools/fabstack template --all` regenerates `templates/` (and removes templates of stackups JLC no longer lists).
+1. `python tools/fabstack boards --all` regenerates `fabs/jlcpcb/stackups/` (and removes the boards of stackups JLC no longer lists); `python tools/fabstack template` regenerates `templates/jlcpcb/`. The template's stackup is set in `fab.toml` (`[template] stackup`).
 2. `python tools/fabstack check` builds boards full of deliberate violations and runs KiCad's DRC on them, so every rule is proven to fire (and the near-misses to pass).
-3. `python -m unittest discover -s tools/tests` (fails if the templates are out of date).
+3. `python -m unittest discover -s tools/tests` (fails if the template or the stackup boards are out of date).
 
 ## Adding another fab
 
-Each fab is a folder under `fabs/` with the same files as `fabs/jlcpcb/`: `fab.toml` (names, part-number field, order-file formats), `capabilities.toml`, `stackups.toml` and, optionally, a fetched `stackups-*.toml` and `rotations.toml`. Every tool takes `--fab <folder>`, templates are named `<template_prefix>-<ID>`, and rules `<rule_prefix>: …`, so fabs don't collide. A fab whose stackups can be downloaded gets a `tools/fabstack/fetch_<fab>.py` like `fetch_jlcpcb.py`.
+Each fab is a folder under `fabs/` with the same files as `fabs/jlcpcb/`: `fab.toml` (names, part-number field, order-file formats), `capabilities.toml`, `stackups.toml` and, optionally, a fetched `stackups-*.toml` and `rotations.toml`. Every tool takes `--fab <folder>`; the fab's template is `templates/<template_prefix>/`, its stackup boards are in `fabs/<fab>/stackups/`, and its rules are named `<rule_prefix>: …`, so fabs don't collide. A fab whose stackups can be downloaded gets a `tools/fabstack/fetch_<fab>.py` like `fetch_jlcpcb.py`.

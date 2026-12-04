@@ -1,0 +1,16 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "5c5e0c31-18e6-5c6c-abb0-ea46d8345bbf")
+	(paper "A4")
+	(title_block
+		(company "Sainsbury Wellcome Centre")
+	)
+	(lib_symbols)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+)

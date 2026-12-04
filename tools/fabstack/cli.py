@@ -29,8 +29,9 @@ def _stackup(d: Data, sid: str) -> Stackup:
     return s
 
 
-def template_stackups(d: Data, max_layers: int | None = None) -> list[Stackup]:
-    limit = max_layers or d.cfg.get("templates", {}).get("max_layers", 8)
+def board_stackups(d: Data, max_layers: int | None = None) -> list[Stackup]:
+    """The stackups that get a stackup board (fab.toml [stackup_boards] max_layers)."""
+    limit = max_layers or d.cfg.get("stackup_boards", {}).get("max_layers", 8)
     return [s for s in d.stackups.values() if s.layers <= limit]
 
 
@@ -51,14 +52,14 @@ def cmd_list(args) -> int:
 
 
 def cmd_show(args) -> int:
-    from .generate import describe, template_folder
+    from .generate import board_path, describe
 
     d = load(args.fab)
     s = _stackup(d, args.id)
     o = _opts(args)
     r = rules_for(d, s, o)
     print(describe(d, s, o))
-    print(f"template folder: templates/{template_folder(d, s, o)}")
+    print(f"stackup board: {board_path(d, s, o).relative_to(REPO_ROOT).as_posix()}")
     if s.note:
         print(f"note: {s.note}")
     print()
@@ -73,61 +74,89 @@ def cmd_show(args) -> int:
     return 0
 
 
-# --------------------------------------------------------------------------- templates
+# --------------------------------------------------------------------------- template / stackup boards
 
-def _canonicalize(cli: str | None, folder: Path, name: str) -> list[str]:
-    """Let KiCad re-save the board and schematic in its own canonical format."""
+def _canonicalize(cli: str | None, files: list[Path]) -> list[str]:
+    """Let KiCad re-save boards and schematics in its own canonical format."""
     if not cli:
         return ["kicad-cli not found: files are not re-saved by KiCad (they still open fine)"]
     problems = []
-    for kind, ext in (("pcb", ".kicad_pcb"), ("sch", ".kicad_sch")):
-        p = subprocess.run([cli, kind, "upgrade", "--force", str(folder / f"{name}{ext}")], capture_output=True, text=True)
+    for f in files:
+        kind = "pcb" if f.suffix == ".kicad_pcb" else "sch"
+        p = subprocess.run([cli, kind, "upgrade", "--force", str(f)], capture_output=True, text=True)
         if p.returncode:
-            problems.append(f"kicad-cli {kind} upgrade failed: {(p.stdout + p.stderr).strip()[:300]}")
-    for junk in folder.glob("*.kicad_prl"):
-        junk.unlink()
+            problems.append(f"kicad-cli {kind} upgrade of {f.name} failed: {(p.stdout + p.stderr).strip()[:300]}")
+        for junk in f.parent.glob(f"{f.stem}.kicad_prl"):
+            junk.unlink()
     return problems
 
 
 def cmd_template(args) -> int:
     from .check import find_kicad_cli
-    from .generate import template_folder, write_template
+    from .generate import TEMPLATE_NAME, prefix, template_stackup, write_template
+
+    d = load(args.fab)
+    s = template_stackup(d)
+    out = Path(args.output)
+    folder = out / prefix(d)
+    if folder.exists():
+        shutil.rmtree(folder)
+    write_template(d, s, Options(), out)
+    problems = [] if args.no_kicad else _canonicalize(
+        find_kicad_cli(), [folder / f"{TEMPLATE_NAME}.kicad_pcb", folder / f"{TEMPLATE_NAME}.kicad_sch"])
+    for p in problems:
+        print(f"  {p}")
+    print(f"Wrote the {d.name} template ({s.id}) to {folder}")
+    return 1 if any("failed" in p for p in problems) else 0
+
+
+def _options_of(stem: str) -> tuple[str, list[str]]:
+    """A stackup board's file name -> (stackup ID, the options board_name() appended)."""
+    known = {*PROFILES, *FINISHES, *MASK_COLOURS}
+    opts = []
+    while "-" in stem and stem.rsplit("-", 1)[1] in known:
+        stem, opt = stem.rsplit("-", 1)
+        opts.insert(0, opt)
+    return stem, opts
+
+
+def cmd_boards(args) -> int:
+    from .check import find_kicad_cli
+    from .generate import board_name, board_path, boards_dir, write_board
 
     d = load(args.fab)
     o = _opts(args)
     if args.all:
-        stackups = template_stackups(d, args.max_layers)
+        stackups = board_stackups(d, args.max_layers)
     elif args.ids:
         stackups = [_stackup(d, sid) for sid in args.ids]
     else:
         print("Give stackup IDs or --all.", file=sys.stderr)
         return 2
-    out = Path(args.output)
-    out.mkdir(parents=True, exist_ok=True)
+    out = Path(args.output) if args.output else boards_dir(d)
     cli = None if args.no_kicad else find_kicad_cli()
 
     def one(s: Stackup) -> tuple[Path, list[str]]:
-        folder = out / template_folder(d, s, o)
-        if folder.exists():
-            shutil.rmtree(folder)
-        write_template(d, s, o, out)
-        return folder, ([] if args.no_kicad else _canonicalize(cli, folder, s.id))
+        pcb = write_board(d, s, o, out)
+        return pcb, ([] if args.no_kicad else _canonicalize(cli, [pcb]))
 
     rc = 0
     with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
-        for folder, problems in pool.map(one, stackups):
+        for pcb, problems in pool.map(one, stackups):
             if args.verbose or problems:
-                print(f"{folder}" + ("" if not problems else "\n    " + "\n    ".join(problems)))
+                print(f"{pcb}" + ("" if not problems else "\n    " + "\n    ".join(problems)))
             rc = rc or (1 if any("failed" in p for p in problems) else 0)
     removed = []
-    if args.all:                    # drop templates of stackups the fab no longer lists
-        keep = {template_folder(d, s, o) for s in stackups}
-        prefix = f"{d.cfg.get('template_prefix', d.fab)}-"
-        for old in sorted(out.iterdir()):
-            if old.is_dir() and old.name.startswith(prefix) and old.name not in keep and (old / "meta").is_dir():
-                shutil.rmtree(old)
-                removed.append(old.name)
-    print(f"Wrote {len(stackups)} {d.name} templates to {out}" + (f"; removed {len(removed)} stale ones" if removed else ""))
+    if args.all:                    # drop boards of stackups the fab no longer lists (made with the same options)
+        keep = {board_path(d, s, o, out) for s in stackups}
+        mine = _options_of(board_name(stackups[0], o))[1] if stackups else []
+        for old in sorted(out.glob("*-layer/*.kicad_pcb")):
+            if old not in keep and _options_of(old.stem)[1] == mine:
+                for f in old.parent.glob(f"{old.stem}.kicad_*"):
+                    f.unlink()
+                removed.append(old.stem)
+    print(f"Wrote {len(stackups)} {d.name} stackup boards to {out}"
+          + (f"; removed {len(removed)} stale ones" if removed else ""))
     for name in removed:
         print(f"  removed {name}")
     return rc
@@ -243,7 +272,8 @@ def cmd_fetch(args) -> int:
         return 2
     if args.write:
         target.write_text(text, encoding="utf-8", newline="\n")
-        print(f"wrote {target}. Regenerate the templates: python tools/fabstack template --all --fab {args.fab}")
+        print(f"wrote {target}. Regenerate the stackup boards and the template: "
+              f"python tools/fabstack boards --all --fab {args.fab}; python tools/fabstack template --fab {args.fab}")
     else:
         print("Dry run: nothing written (add --write).")
     return 0
@@ -293,17 +323,25 @@ def build_parser() -> argparse.ArgumentParser:
     opts(s)
     s.set_defaults(func=cmd_show)
 
-    t = sub.add_parser("template", help="write KiCad project templates (templates/<fab>-<ID>/)")
-    t.add_argument("ids", nargs="*")
-    t.add_argument("--all", action="store_true",
-                   help="every stackup up to the fab's template layer limit (fab.toml [templates]); removes stale ones")
-    t.add_argument("--max-layers", type=int, help="with --all: override the layer limit")
+    t = sub.add_parser("template", help="write the KiCad project template (templates/<fab>/), "
+                                        "with the stackup from fab.toml [template]")
+    fab(t)
     t.add_argument("-o", "--output", default=str(TEMPLATES_DIR))
     t.add_argument("--no-kicad", action="store_true", help="don't re-save the files with kicad-cli")
-    t.add_argument("-j", "--jobs", type=int, default=4, help="kicad-cli processes at once (default 4)")
-    t.add_argument("-v", "--verbose", action="store_true")
-    opts(t)
     t.set_defaults(func=cmd_template)
+
+    b = sub.add_parser("boards", help="write stackup boards for Board Setup -> Import Settings "
+                                      "(fabs/<fab>/stackups/<n>-layer/<ID>.kicad_pcb)")
+    b.add_argument("ids", nargs="*")
+    b.add_argument("--all", action="store_true",
+                   help="every stackup up to the layer limit in fab.toml [stackup_boards]; removes stale ones")
+    b.add_argument("--max-layers", type=int, help="with --all: override the layer limit")
+    b.add_argument("-o", "--output", help="output folder (default: fabs/<fab>/stackups)")
+    b.add_argument("--no-kicad", action="store_true", help="don't re-save the boards with kicad-cli")
+    b.add_argument("-j", "--jobs", type=int, default=4, help="kicad-cli processes at once (default 4)")
+    b.add_argument("-v", "--verbose", action="store_true")
+    opts(b)
+    b.set_defaults(func=cmd_boards)
 
     a = sub.add_parser("apply", help="apply a stackup, its rules and the order jobset to an existing project "
                                      "(dry run unless --write)")

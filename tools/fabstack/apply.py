@@ -5,7 +5,7 @@ Changes these files next to the .kicad_pro, after backing them up to
 
 * ``.kicad_pcb``  - the board stackup and board thickness (copper layer count must already match)
 * ``.kicad_pro``  - the DRC limits, track/via presets (merged), missing netclasses, hole-to-hole severity,
-                    the FAB / FAB_STACKUP text variables
+                    the FAB text variable
 * ``.kicad_dru``  - the fab's rules (names starting with its prefix, e.g. ``JLC``) replaced; your own rules kept
 * ``<fab>-order.kicad_jobset`` - the one-click order files (replaced)
 """
@@ -18,9 +18,9 @@ import sys
 import time
 from pathlib import Path
 
-from .data import Data, Options, Stackup, rules_for
-from .generate import (board_thickness, describe, dru_text, netclasses_for, project_dict,
-                       stackup_sexpr, template_folder, text_variables)
+from .data import REPO_ROOT, Data, Options, Stackup, rules_for
+from .generate import (board_path, board_thickness, describe, dru_text, netclasses_for, project_dict,
+                       stackup_sexpr, text_variables)
 from .jobset import file_name as jobset_file_name
 from .jobset import jobset_text
 
@@ -74,8 +74,8 @@ def apply(d: Data, s: Stackup, o: Options, project: Path, write: bool) -> list[s
     if n != s.layers:
         raise ApplyError(
             f"{pcb.name} has {n} copper layers but {s.id} has {s.layers}. Change the layer count first "
-            "(Board Setup -> Board Stackup), or use Board Setup -> Import Settings with the template board "
-            f"templates/{template_folder(d, s, o)}/{s.id}.kicad_pcb.")
+            "(Board Setup -> Board Stackup), or use Board Setup -> Import Settings with the stackup board "
+            f"{board_path(d, s, o).relative_to(REPO_ROOT).as_posix()}.")
     setup = root.first("setup")
     if setup is None:
         setup = sexpr.build(["setup"])
@@ -125,8 +125,9 @@ def apply(d: Data, s: Stackup, o: Options, project: Path, write: bool) -> list[s
             ns["classes"].append(c)
             changes.append(f"{project.name}: added netclass {c['name']} (assign nets to it yourself)")
     tv = pro.setdefault("text_variables", {})
-    tv.pop("JLC_STACKUP", None)                     # written by the old jlcstack tool
-    tv.update(text_variables(d, s))
+    for stale in ("JLC_STACKUP", "FAB_STACKUP"):      # older tools named the stackup; the board says it now
+        tv.pop(stale, None)
+    tv.update(text_variables(d))
 
     # -- custom rules ----------------------------------------------------------------
     kept = _user_dru_rules(dru, d.prefix)
@@ -144,5 +145,5 @@ def apply(d: Data, s: Stackup, o: Options, project: Path, write: bool) -> list[s
         sexpr.save(doc, pcb)
         project.write_text(json.dumps(pro, indent=2) + "\n", encoding="utf-8", newline="\n")
         dru.write_text(dru_new, encoding="utf-8", newline="\n")
-        jobset.write_text(jobset_text(d, s), encoding="utf-8", newline="\n")
+        jobset.write_text(jobset_text(d), encoding="utf-8", newline="\n")
     return changes
