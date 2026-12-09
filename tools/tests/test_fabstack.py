@@ -187,9 +187,13 @@ class TestGenerate(unittest.TestCase):
             self.assertEqual(folder.name, "jlcpcb")
             self.assertEqual(sorted(p.name for p in folder.iterdir()),
                              ["board.kicad_dru", "board.kicad_pcb", "board.kicad_pro", "board.kicad_sch",
-                              "jlcpcb-order.kicad_jobset", "meta"])
+                              "jlcpcb-order.kicad_jobset", "meta", "swc.kicad_wks"])
             pro = json.loads((folder / "board.kicad_pro").read_text(encoding="utf-8"))
             self.assertEqual(pro["text_variables"], {"FAB": "JLCPCB"})     # the stackup is read from the board
+            for editor in ("pcbnew", "schematic"):                         # the logo's drawing sheet
+                self.assertEqual(pro[editor]["page_layout_descr_file"], "swc.kicad_wks")
+            self.assertIn("(bitmap", (folder / "swc.kicad_wks").read_text(encoding="utf-8"))
+            self.assertEqual((folder / "meta" / "icon.png").read_bytes(), generate.ICON_PNG.read_bytes())
             self.assertNotIn(s.id, (folder / "board.kicad_pcb").read_text(encoding="utf-8"))   # title block too
             info = (folder / "meta" / "info.html").read_text(encoding="utf-8")
             self.assertIn("<title>JLCPCB board</title>", info)
@@ -215,10 +219,12 @@ class TestGenerate(unittest.TestCase):
         rules = data.rules_for(D, s, o)
         for name, text in (("board.kicad_dru", generate.dru_text(D, s, o, rules)),
                            ("jlcpcb-order.kicad_jobset", jobset.jobset_text(D)),
-                           ("meta/info.html", generate.info_html(D, s, o, rules))):
+                           ("meta/info.html", generate.info_html(D, s, o, rules)),
+                           ("swc.kicad_wks", generate.drawing_sheet_text())):
             self.assertEqual((folder / name).read_text(encoding="utf-8").replace("\r\n", "\n"), text,
                              f"{name} out of date" + hint)
         self.assertEqual(order.read_board(folder / "board.kicad_pcb").stack, order.stackup_key(s), "out of date" + hint)
+        self.assertEqual((folder / "meta" / "icon.png").read_bytes(), generate.ICON_PNG.read_bytes(), "out of date" + hint)
 
 
 class TestJobset(unittest.TestCase):

@@ -21,6 +21,7 @@ We order our boards from JLCPCB, so every board should use one of JLC's stackups
 - **Track and via presets**, and two netclasses: `Default` (0.2 mm track and clearance, 0.6 mm via) and `Power` (0.5 mm / 0.8 mm), with `GND`, `+…`, `VBUS`, `VIN…`, `VCC…` and `VDD…` nets in `Power`.
 - The **order jobset** `jlcpcb-order.kicad_jobset` (see [Ordering](#ordering)). It works for any layer count.
 - The text variable `${FAB}`, which the order step reads.
+- The **drawing sheet** `swc.kicad_wks` for the schematic and the PCB: KiCad's default title block with the [SWC logo](images/SWC_logo.png) above it. The logo is embedded in the file, so the project doesn't depend on the library. `tools/fabstack` writes the sheet from `docs/images/SWC_logo.png`; to change the logo, replace that file and regenerate the template.
 
 ## Starting a new board
 

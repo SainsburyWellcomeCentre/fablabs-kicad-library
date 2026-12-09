@@ -5,6 +5,9 @@
 	(uuid "5c5e0c31-18e6-5c6c-abb0-ea46d8345bbf")
 	(paper "A4")
 	(title_block
+		(title "${SHEETNAME}")
+		(date "2026-12-07")
+		(rev "0.0")
 		(company "Sainsbury Wellcome Centre")
 	)
 	(lib_symbols)
@@ -13,4 +16,5 @@
 			(page "1")
 		)
 	)
+	(embedded_fonts no)
 )

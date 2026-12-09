@@ -1,17 +1,5 @@
 # Part Entry Standards
 
-How every symbol, footprint, 3D model and design block in this library must be entered.
-
-The checkable values (field names, widths, sizes, naming patterns) also live in [`tools/library_rules.toml`](../tools/library_rules.toml). That file is what the checker reads, so update it together with this document. To check your work before opening a pull request:
-
-```powershell
-python tools/fablib audit --only <your part name>
-```
-
-We order boards from JLCPCB, so every orderable part carries its JLCPCB/LCSC part number and the footprint origin/rotation must suit JLC's pick-and-place.
-
----
-
 ## 1. How the library is organised
 
 | Folder | Contents |
