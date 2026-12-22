@@ -65,6 +65,10 @@ def cmd_show(args) -> int:
     print()
     for a, b in r.summary:
         print(f"  {a:24} {b}")
+    if r.impedance:
+        print("\n  Impedance netclasses (L1 ref L2):")
+        for p in r.impedance:
+            print(f"    {p.name:12} {p.target_ohms:5.0f} ohm {p.kind:4}  {p.format_geometry():36}  (Z={p.achieved_ohms:.1f} ohm)")
     print("\n  Custom rules (.kicad_dru):")
     for x in r.dru:
         lim = " ".join(f"{k} {v:g} mm" for k, v in (("min", x.min), ("max", x.max)) if v is not None)
@@ -279,6 +283,98 @@ def cmd_fetch(args) -> int:
     return 0
 
 
+def cmd_impedance(args) -> int:
+    from . import impedance as imp
+
+    d = load(args.fab)
+    s = _stackup(d, args.id)
+    tw = rules_for(d, s, _opts(args)).board["min_track_width"]
+
+    layer = args.layer
+    if layer < 1 or layer > s.layers:
+        print(f"error: --layer must be between 1 and {s.layers} for {s.id}", file=sys.stderr)
+        return 1
+
+    outer = layer in (1, s.layers)
+    if outer:
+        side = "top" if layer == 1 else "bottom"
+        g = imp.outer_geometry(d, s, side=side)
+        print(f"{s.id} L{layer} ({side}, ref L{2 if layer == 1 else s.layers - 1}): "
+              f"H={g.h1:.4f} mm, Er={g.er1:g}, T1={g.t1:.4f} mm, dW={g.etch_delta:.4f} mm, "
+              f"mask C1/C2/C3={g.c1:.3f}/{g.c2:.3f}/{g.c3:.3f} mm Er={g.c_er:g}")
+    else:
+        up = args.up if args.up is not None else layer - 1
+        down = args.down if args.down is not None else layer + 1
+        try:
+            g = imp.stripline_geometry(d, s, layer, up, down)
+        except ValueError as e:
+            print(f"error: {e}", file=sys.stderr)
+            return 1
+        print(f"{s.id} L{layer} (stripline, ref L{up} & L{down}): "
+              f"H1={g.h1:.4f} mm (Er={g.er1:g}), H2={g.h2:.4f} mm (Er={g.er2:g}), "
+              f"T1={g.t1:.4f} mm, dW={g.etch_delta:.4f} mm")
+
+    # Single-target interactive mode vs preset table
+    if args.single is not None or args.diff is not None or args.cpwg is not None or args.width is not None:
+        w_lo = max(g.etch_delta + 0.01, 0.02)
+        w_hi = max(8.0 * (g.h1 if outer else g.h1 + g.h2), 5.0)
+        if args.width is not None:
+            w = args.width
+            if outer:
+                z_se = imp.coated_microstrip_z0(g.h1, g.er1, w, w - g.etch_delta, g.t1, g.c1, g.c2, g.c_er)
+                print(f"  Single-ended microstrip (W={w:.3f} mm): {z_se:.2f} ohm")
+                if args.clearance is not None:
+                    z_cp = imp.cpwg_coated_z0(g.h1, g.er1, w, w - g.etch_delta, args.clearance, g.t1, g.c1, g.c2, g.c_er)
+                    print(f"  Coplanar waveguide (W={w:.3f} mm, gap={args.clearance:.3f} mm): {z_cp:.2f} ohm")
+                if args.gap is not None:
+                    z_df = imp.diff_coated_microstrip_zdiff(
+                        g.h1, g.er1, w, w - g.etch_delta, args.gap, g.t1, g.c1, g.c2, g.c3, g.c_er)
+                    print(f"  Differential microstrip (W={w:.3f} mm, S={args.gap:.3f} mm): {z_df:.2f} ohm")
+            else:
+                z_se = imp.offset_stripline_z0(g.h1, g.er1, g.h2, g.er2, w, w - g.etch_delta, g.t1)
+                print(f"  Single-ended stripline (W={w:.3f} mm): {z_se:.2f} ohm")
+                if args.gap is not None:
+                    z_df = imp.diff_offset_stripline_zdiff(
+                        g.h1, g.er1, g.h2, g.er2, w, w - g.etch_delta, args.gap, g.t1)
+                    print(f"  Differential stripline (W={w:.3f} mm, S={args.gap:.3f} mm): {z_df:.2f} ohm")
+            return 0
+        if args.single is not None:
+            fn = ((lambda x: imp.coated_microstrip_z0(g.h1, g.er1, x, x - g.etch_delta, g.t1, g.c1, g.c2, g.c_er))
+                  if outer else
+                  (lambda x: imp.offset_stripline_z0(g.h1, g.er1, g.h2, g.er2, x, x - g.etch_delta, g.t1)))
+            w = imp.solve_width(fn, args.single, w_lo, w_hi)
+            print(f"  SE {args.single:g} ohm: " + (f"W={w:.3f} mm (Z={fn(round(w, 3)):.2f} ohm)" if w else "out of range"))
+        if args.cpwg is not None:
+            if not outer:
+                print("error: --cpwg is only supported on outer layers", file=sys.stderr)
+                return 1
+            cl = args.clearance if args.clearance is not None else max(0.20, tw)
+            fn = lambda x: imp.cpwg_coated_z0(g.h1, g.er1, x, x - g.etch_delta, cl, g.t1, g.c1, g.c2, g.c_er)
+            w = imp.solve_width(fn, args.cpwg, w_lo, w_hi)
+            print(f"  CPWG {args.cpwg:g} ohm (gap={cl:.2f} mm): "
+                  + (f"W={w:.3f} mm (Z={fn(round(w, 3)):.2f} ohm)" if w else "out of range"))
+        if args.diff is not None:
+            gap = args.gap if args.gap is not None else max(0.15, tw)
+            fn = ((lambda x: imp.diff_coated_microstrip_zdiff(
+                      g.h1, g.er1, x, x - g.etch_delta, gap, g.t1, g.c1, g.c2, g.c3, g.c_er))
+                  if outer else
+                  (lambda x: imp.diff_offset_stripline_zdiff(
+                      g.h1, g.er1, g.h2, g.er2, x, x - g.etch_delta, gap, g.t1)))
+            w = imp.solve_width(fn, args.diff, w_lo, w_hi)
+            print(f"  DIFF {args.diff:g} ohm (S={gap:.2f} mm): "
+                  + (f"W={w:.3f} mm (Z={fn(round(w, 3)):.2f} ohm)" if w else "out of range"))
+        return 0
+
+    if outer and layer == 1:
+        presets = imp.presets_for(d, s, tw)
+        print(f"\n  Standard presets (min track width {tw} mm):")
+        for p in presets:
+            print(f"    {p.name:12} {p.target_ohms:5.0f} ohm {p.kind:4}  {p.format_geometry():36}  (Z={p.achieved_ohms:.1f} ohm)")
+    else:
+        print("\n  Pass --single Z, --diff Z [--gap MM], --cpwg Z [--clearance MM], or --width MM to calculate.")
+    return 0
+
+
 def cmd_order(args) -> int:
     from .order import OrderError, make_order
 
@@ -375,6 +471,21 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--from-raw", metavar="DIR", help="re-read answers saved with --raw instead of asking the fab")
     g.add_argument("-v", "--verbose", action="store_true")
     g.set_defaults(func=cmd_fetch)
+
+    im = sub.add_parser("impedance", help="calculate controlled-impedance track widths for a stackup "
+                                        "(matches JLCPCB's Si9000 calculator)")
+    im.add_argument("id")
+    im.add_argument("--layer", type=int, default=1, help="copper layer number (1 = top, default 1)")
+    im.add_argument("--up", type=int, help="upper reference plane layer (inner stripline)")
+    im.add_argument("--down", type=int, help="lower reference plane layer (inner stripline)")
+    im.add_argument("--single", type=float, metavar="OHMS", help="solve width for single-ended target impedance")
+    im.add_argument("--cpwg", type=float, metavar="OHMS", help="solve width for outer CPWG target impedance")
+    im.add_argument("--diff", type=float, metavar="OHMS", help="solve width for differential target impedance")
+    im.add_argument("--gap", type=float, metavar="MM", help="differential pair gap S1 (mm)")
+    im.add_argument("--clearance", type=float, metavar="MM", help="CPWG gap D1 to coplanar GND pour (mm)")
+    im.add_argument("--width", type=float, metavar="MM", help="evaluate impedance for a given track width W1 (mm)")
+    opts(im)
+    im.set_defaults(func=cmd_impedance)
 
     o = sub.add_parser("order", help="make the fab's BOM, placement and zipped Gerbers (the jobset's last step)")
     fab(o)

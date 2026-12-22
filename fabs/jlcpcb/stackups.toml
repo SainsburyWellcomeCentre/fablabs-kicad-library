@@ -56,3 +56,91 @@ id_format = "JLC-2L-{thickness}mm-{oz}oz"
 thicknesses = [0.4, 0.6, 0.8, 1.0, 1.2, 1.6, 2.0]
 outer_oz = [1, 2]
 note = "JLC publishes no 2-layer stackup: one FR-4 core, as thick as the board less its two copper layers"
+
+# ---------------------------------------------------------------- impedance calculator model
+#
+# Parameters used by JLCPCB's Polar Si9000-based impedance calculator
+# (https://jlcpcb.com/pcb-impedance-calculator), fetched from its config endpoints:
+#   /api/jlcTools/impedance/impedance-config/coverlay/list
+#   /api/jlcTools/impedance/impedance-config/copper-trace-width/list
+# All lengths in mm (converted from JLC's mil values).
+# When multiple rows match a finished copper weight (e.g. 1 oz outer built from 0.33 oz or
+# 0.5 oz base foil), JLC's calculator picks baseCopperThickness = 0.5 oz.
+
+[impedance]
+verified_on = "2026-12-22"
+
+# Outer layer (L1 / bottom): etched copper thickness (T1), top-vs-bottom etch delta (W1 - W2),
+# and conformal solder-mask thicknesses (C1 over substrate, C2 over trace, C3 between traces).
+[impedance.outer."1"]
+trace_thickness = 0.04064            # 1.6 mil
+etch_delta = 0.0127                  # 0.5 mil (W2 = W1 - etch_delta)
+mask_substrate = 0.0254              # C1: 1.0 mil
+mask_trace = 0.01524                 # C2: 0.6 mil
+mask_gap = 0.0254                    # C3: 1.0 mil
+
+[impedance.outer."2"]
+trace_thickness = 0.07239            # 2.85 mil
+etch_delta = 0.0254                  # 1.0 mil
+mask_substrate = 0.03048             # C1: 1.2 mil
+mask_trace = 0.02032                 # C2: 0.8 mil
+mask_gap = 0.03048                   # C3: 1.2 mil
+
+# Inner layers: etched copper thickness (T1) and etch delta (W1 - W2).
+[impedance.inner."0.5"]
+trace_thickness = 0.01524            # 0.6 mil
+etch_delta = 0.0127                  # 0.5 mil
+
+[impedance.inner."1"]
+trace_thickness = 0.03048            # 1.2 mil
+etch_delta = 0.02032                 # 0.8 mil
+
+[impedance.inner."2"]
+trace_thickness = 0.0635             # 2.5 mil
+etch_delta = 0.03048                 # 1.2 mil
+
+# Standard outer-layer (L1 ref L2) impedance netclass presets.
+# kind: "SE" (single-ended microstrip), "CPWG" (single-ended grounded coplanar waveguide),
+#       "DIFF" (edge-coupled differential microstrip).
+# Presets whose trace width falls below the board's min_track_width are omitted from that stackup.
+[[impedance.preset]]
+name = "50R_SE"
+kind = "SE"
+ohms = 50
+description = "50 ohm single-ended (RF, clocks, coax)"
+
+[[impedance.preset]]
+name = "50R_CPWG"
+kind = "CPWG"
+ohms = 50
+description = "50 ohm coplanar waveguide (RF with adjacent GND pour)"
+
+[[impedance.preset]]
+name = "75R_SE"
+kind = "SE"
+ohms = 75
+description = "75 ohm single-ended (video, analog coax)"
+
+[[impedance.preset]]
+name = "85R_Diff"
+kind = "DIFF"
+ohms = 85
+description = "85 ohm differential pair (PCIe)"
+
+[[impedance.preset]]
+name = "90R_USB"
+kind = "DIFF"
+ohms = 90
+description = "90 ohm differential pair (USB 2.0 / 3.x)"
+
+[[impedance.preset]]
+name = "100R_Diff"
+kind = "DIFF"
+ohms = 100
+description = "100 ohm differential pair (Ethernet, HDMI, LVDS, MIPI, SATA)"
+
+[[impedance.preset]]
+name = "120R_RS485"
+kind = "DIFF"
+ohms = 120
+description = "120 ohm differential pair (RS-485, CAN, DMX)"

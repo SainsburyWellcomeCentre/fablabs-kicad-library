@@ -196,7 +196,7 @@ def netclass(c: dict) -> dict:
 
 
 def netclasses_for(rules: Rules) -> list[dict]:
-    """House netclasses, widened where a heavy-copper board needs more than our defaults."""
+    """House netclasses (widened where heavy copper requires) plus stackup impedance presets."""
     tw, cl = rules.board["min_track_width"], rules.board["min_clearance"]
     out = []
     for c in NETCLASSES:
@@ -206,6 +206,19 @@ def netclasses_for(rules: Rules) -> list[dict]:
         for k in ("track_width", "diff_pair_width"):
             c[k] = max(c[k], tw)
         out.append(netclass(c))
+    for p in rules.impedance:
+        is_diff = p.kind == "DIFF" and p.diff_pair_gap is not None
+        out.append(netclass({
+            "name": p.name,
+            "priority": 1,
+            "clearance": p.clearance,
+            "track_width": p.track_width,
+            "via_diameter": 0.6,
+            "via_drill": 0.3,
+            "diff_pair_width": p.track_width,
+            "diff_pair_gap": p.diff_pair_gap if is_diff else max(0.2, cl),
+            "diff_pair_via_gap": p.diff_pair_via_gap,
+        }))
     return out
 
 
@@ -378,7 +391,7 @@ def drawing_sheet_text(logo: bytes | None = None) -> str:
 
 # What to tick in Board Setup -> Import Settings to take a stackup board's settings.
 IMPORT_OPTIONS = ["Board layers and physical stackup", "Solder mask/paste defaults", "Design rule constraints",
-                  "Predefined track & via dimensions", "Custom rules", "Violation severities"]
+                  "Predefined track & via dimensions", "Net classes", "Custom rules", "Violation severities"]
 
 
 def info_html(d: Data, s: Stackup, o: Options, rules: Rules) -> str:
@@ -391,6 +404,27 @@ def info_html(d: Data, s: Stackup, o: Options, rules: Rules) -> str:
             mats = " + ".join(m for m, _ in diel.plies)
             rows.append(f"<tr><td></td><td>{diel.type} ({mats})</td><td>{_n(diel.thickness)}</td></tr>")
     rule_rows = "".join(f"<tr><td>{html.escape(a)}</td><td>{html.escape(b)}</td></tr>" for a, b in rules.summary)
+    imp_section = ""
+    if rules.impedance:
+        imp_rows = "".join(
+            f"<tr><td><code>{html.escape(p.name)}</code></td>"
+            f"<td>{p.target_ohms:g} &Omega; {html.escape(p.kind)}</td>"
+            f"<td>{p.track_width:.3f}</td>"
+            f"<td>{f'{p.diff_pair_gap:.2f}' if p.diff_pair_gap is not None else '&mdash;'}</td>"
+            f"<td>{p.clearance:.2f}</td>"
+            f"<td>{html.escape(p.description)}</td></tr>"
+            for p in rules.impedance
+        )
+        imp_section = (
+            "\n    <h3>Impedance netclasses (L1 ref L2)</h3>\n"
+            '    <table border="1" cellpadding="3">\n'
+            "      <tr><th>Netclass</th><th>Target</th><th>Width (mm)</th><th>Pair gap (mm)</th>"
+            "<th>Clearance (mm)</th><th>Use</th></tr>\n"
+            f"      {imp_rows}\n"
+            "    </table>\n"
+            "    <p>Assign nets manually in Board Setup &rarr; Net Classes. "
+            "For <code>50R_CPWG</code>, clearance is the coplanar gap to adjacent ground pour.</p>"
+        )
     laminate = d.material_set(s.layers)
     src = d.sources.get(s.source, {})
     when = src.get("fetched_on") or src.get("verified_on") or ""
@@ -420,7 +454,7 @@ def info_html(d: Data, s: Stackup, o: Options, rules: Rules) -> str:
     </table>
     <p>Laminate {html.escape(laminate)}; finished thickness {board_thickness(d, s):g} mm with solder mask.</p>
     <h3>Design rules</h3>
-    <table border="1" cellpadding="3">{rule_rows}</table>
+    <table border="1" cellpadding="3">{rule_rows}</table>{imp_section}
     <p>Order files: open <b>{html.escape(jobset_file_name(d))}</b> in the project and click Generate.</p>
     <p>From <a href="{d.caps['source']}">{html.escape(d.name)}'s capabilities</a> (checked {d.caps['verified_on']})
        and <a href="{d.stack_cfg['source']}">stackups</a>{f' ({html.escape(when)})' if when else ''}.

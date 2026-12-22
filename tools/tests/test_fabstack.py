@@ -212,6 +212,9 @@ class TestGenerate(unittest.TestCase):
                 rules = data.rules_for(D, s, o)
                 self.assertEqual(pcb.with_suffix(".kicad_dru").read_text(encoding="utf-8").replace("\r\n", "\n"),
                                  generate.dru_text(D, s, o, rules), "out of date" + hint)
+                pro = json.loads(pcb.with_suffix(".kicad_pro").read_text(encoding="utf-8"))
+                self.assertEqual(pro["net_settings"]["classes"], generate.netclasses_for(rules),
+                                 "netclasses out of date" + hint)
                 self.assertEqual(order.read_board(pcb).stack, order.stackup_key(s), "out of date" + hint)
         self.assertEqual(sorted(p.name for p in cli.TEMPLATES_DIR.iterdir()), ["jlcpcb"], "stale" + hint)
         folder = cli.TEMPLATES_DIR / "jlcpcb"

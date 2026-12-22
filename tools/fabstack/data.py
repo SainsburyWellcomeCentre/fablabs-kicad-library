@@ -181,6 +181,7 @@ class Rules:
     track_widths: list[float]
     vias: list[tuple[float, float]] # (diameter, drill)
     summary: list[tuple[str, str]]  # human-readable (rule, value) pairs
+    impedance: list = field(default_factory=list)   # list[ImpedancePreset] for L1 ref L2
 
 
 def rules_for(d: Data, s: Stackup, o: Options) -> Rules:
@@ -314,4 +315,6 @@ def rules_for(d: Data, s: Stackup, o: Options) -> Rules:
         ("Silkscreen", f"text {silk['min_text_height']} mm high, {silk['min_line_width']} mm thick; {cl['pad_to_silkscreen']} mm from pads"),
         ("Solder mask", f"1:1 expansion; dams {bridge} mm ({o.mask}{', 2 oz' if heavy else ''})"),
     ]
-    return Rules(board, dru, tracks, vias, summary)
+    from .impedance import presets_for
+    impedance = presets_for(d, s, tw)
+    return Rules(board, dru, tracks, vias, summary, impedance)

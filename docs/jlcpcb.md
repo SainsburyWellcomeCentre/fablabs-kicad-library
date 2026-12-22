@@ -18,7 +18,7 @@ We order our boards from JLCPCB, so every board should use one of JLC's stackups
 - **Board stackup**: JLC04161H-7628 (4 layers, 1.6 mm, JLC's default and cheapest), with JLC's thicknesses, glass styles and dielectric constants, so board thickness, KiCad's impedance calculator and the 3D view are right. Every other stackup is one import away: see [Changing the stackup](#changing-the-stackup).
 - **Design rules** (Board Setup → Constraints): minimum track/space, via size and drill, annular ring, hole-to-hole, copper-to-edge, silkscreen text, solder-mask expansion and minimum dam.
 - **Custom rules** (`.kicad_dru`) for JLC limits KiCad has no setting for: see [What the rules check](#what-the-rules-check).
-- **Track and via presets**, and two netclasses: `Default` (0.2 mm track and clearance, 0.6 mm via) and `Power` (0.5 mm / 0.8 mm), with `GND`, `+…`, `VBUS`, `VIN…`, `VCC…` and `VDD…` nets in `Power`.
+- **Track and via presets**, and netclasses: `Default` (0.2 mm track and clearance, 0.6 mm via), `Power` (0.5 mm / 0.8 mm, with `GND`, `+…`, `VBUS`, `VIN…`, `VCC…` and `VDD…` nets assigned automatically), and outer-layer controlled-impedance presets for the stackup (`50R_SE`, `50R_CPWG`, `75R_SE`, `85R_Diff`, `90R_USB`, `100R_Diff`, `120R_RS485`; see [Impedance presets and calculator](#impedance-presets-and-calculator)).
 - The **order jobset** `jlcpcb-order.kicad_jobset` (see [Ordering](#ordering)). It works for any layer count.
 - The text variable `${FAB}`, which the order step reads.
 - The **drawing sheet** `swc.kicad_wks` for the schematic and the PCB: KiCad's default title block with the [SWC logo](images/SWC_logo.png) above it. The logo is embedded in the file, so the project doesn't depend on the library. `tools/fabstack` writes the sheet from `docs/images/SWC_logo.png`; to change the logo, replace that file and regenerate the template.
@@ -35,10 +35,11 @@ In the PCB editor: **File → Board Setup → Import Settings…**, choose `fabs
 - Solder mask/paste defaults
 - Design rule constraints
 - Predefined track & via dimensions
+- Net classes
 - Custom rules
 - Violation severities
 
-and click **Import Settings**, then **OK**. This changes the layer count too. Leave *Net classes* unticked: every stackup has the same netclasses as the template, and importing them would replace any of your own. *Custom rules* replaces the board's `.kicad_dru`, so copy back any rules you added yourself (such as the [high-voltage rule](#what-the-rules-check)).
+and click **Import Settings**, then **OK**. This changes the layer count too. Each stackup board carries the calculated impedance netclasses for its own layers, so ticking *Net classes* updates them (note that KiCad's import replaces the netclass list, so re-add any custom netclasses or net assignments afterwards). *Custom rules* replaces the board's `.kicad_dru`, so copy back any rules you added yourself (such as the [high-voltage rule](#what-the-rules-check)).
 
 Nothing else needs changing: the jobset works for any layer count, and the order step reads the stackup from the board.
 
@@ -71,7 +72,7 @@ python tools/fabstack apply C:\path\to\myboard.kicad_pro JLC04161H-7628 --write 
 It backs the files up to `myboard-backups\fabstack-<time>\`, then:
 - replaces the board stackup and thickness;
 - sets the DRC limits, and adds JLC's track and via sizes to your presets (your own presets stay);
-- adds the `Default`/`Power` netclasses if they are missing, without moving any of your nets into them;
+- adds missing house/impedance netclasses and updates any existing preset impedance netclasses (`50R_SE`, `90R_USB`, …) to match the new stackup, without moving any of your nets or replacing your own netclasses;
 - rewrites the `JLC…` rules in `myboard.kicad_dru`, keeping any rules of your own;
 - adds (or replaces) `jlcpcb-order.kicad_jobset`, and sets `${FAB}`.
 
@@ -135,9 +136,36 @@ KiCad lets a custom clearance rule override the netclass clearance, so the pad r
 
 The SMD pad size rule is a warning, not an error: JLC lists 0.25 × 0.25 mm as its smallest SMD pad, but 0.4 mm-pitch parts (0.2 mm pads) are routinely made.
 
+## Impedance presets and calculator
+
+Every stackup board (and the template) includes outer-layer (`L1` ref `L2`) controlled-impedance netclasses calculated by `tools/fabstack/impedance.py`, a zero-dependency 2D BEM field solver modeled on the same Polar Si9000 cross-sections, etch deltas, and conformal solder-mask thicknesses as [JLC's impedance calculator](https://jlcpcb.com/pcb-impedance-calculator) (config values in `fabs/jlcpcb/stackups.toml` `[impedance]`):
+
+| Netclass | Target | Geometry | Typical use |
+|---|---|---|---|
+| `50R_SE` | 50 Ω single-ended | microstrip | RF, clocks, coax, fast digital |
+| `50R_CPWG` | 50 Ω coplanar waveguide | CPWG (0.20 mm gap) | RF with adjacent GND pour (much narrower than microstrip on 2-layer boards) |
+| `75R_SE` | 75 Ω single-ended | microstrip | video, analog coax |
+| `85R_Diff` | 85 Ω differential | edge-coupled microstrip | PCIe |
+| `90R_USB` | 90 Ω differential | edge-coupled microstrip | USB 2.0 / 3.x |
+| `100R_Diff` | 100 Ω differential | edge-coupled microstrip | Ethernet, HDMI, LVDS, MIPI, SATA |
+| `120R_RS485` | 120 Ω differential | edge-coupled microstrip | RS-485, CAN bus, DMX |
+
+- **Clearance:** non-coplanar presets set netclass clearance to roughly `3 × H` (capped at 1.0 mm, rounded up to 0.05 mm) so nearby pours do not pull the impedance. For `50R_CPWG`, clearance **is** the coplanar gap `D1` to the surrounding GND pour.
+- **Unmanufacturable presets are omitted:** if a target cannot be reached at or above the board's minimum track width (for example `75R_SE` or `120R_RS485` on `JLC04161H-1080`), it is left out of that stackup's netclasses.
+- **Nets are not auto-assigned:** assign controlled-impedance nets and differential pairs to the matching netclass in *Board Setup → Net Classes*.
+- **Inner layers or custom targets:** run `python tools/fabstack impedance`:
+
+```powershell
+python tools/fabstack impedance JLC04161H-7628                                           # list presets for L1 ref L2
+python tools/fabstack impedance JLC04161H-3313 --diff 90 --gap 0.15                      # solve a custom gap
+python tools/fabstack impedance JLC06161H-3313 --layer 3 --up 2 --down 4 --single 50 --diff 100 --gap 0.15
+python tools/fabstack impedance JLC04161H-7628 --width 0.35 --gap 0.15                   # check Z of an existing trace
+```
+
+The solver agrees with JLC's live Si9000 calculator to within 0.75% impedance (~0.25% mean, typically 0.001–0.004 mm width difference on 4-layer stackups) — well inside JLC's ±10% controlled-impedance tolerance. Always verify critical boards on JLC's order form and select *Impedance control → specified stackup*.
+
 ## What the rules do not cover
 
-- **Impedance-controlled track widths.** Use [JLC's impedance calculator](https://jlcpcb.com/pcb-impedance-calculator) with the same stackup ID and put the width and gap into a netclass (for example `USB_90R`). The board already has the stackup's dielectric constants, so KiCad's own calculator gives similar numbers.
 - **V-cut panels**: keep copper 0.4 mm from V-cut edges (KiCad can't tell a V-cut edge from a routed one).
 - **Slot length** (at least twice the width) and **same-net spacing**: KiCad has no rule for them.
 - **Via-in-pad and blind/buried vias**: see `capabilities.toml` and JLC's page.

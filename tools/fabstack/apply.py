@@ -119,11 +119,17 @@ def apply(d: Data, s: Stackup, o: Options, project: Path, write: bool) -> list[s
     ds["via_dimensions"] = [{"diameter": 0.0, "drill": 0.0}] + [{"diameter": a, "drill": b} for a, b in sorted(vias)]
     ds.setdefault("rule_severities", {})["hole_to_hole"] = "error"
     ns = pro.setdefault("net_settings", {"meta": {"version": 5}})
-    have = {c.get("name") for c in ns.setdefault("classes", [])}
+    classes = ns.setdefault("classes", [])
+    by_name = {c.get("name"): i for i, c in enumerate(classes)}
+    imp_names = {p.name for p in rules.impedance}
     for c in netclasses_for(rules):
-        if c["name"] not in have:
-            ns["classes"].append(c)
-            changes.append(f"{project.name}: added netclass {c['name']} (assign nets to it yourself)")
+        name = c["name"]
+        if name not in by_name:
+            classes.append(c)
+            changes.append(f"{project.name}: added netclass {name} (assign nets to it yourself)")
+        elif name in imp_names and classes[by_name[name]] != c:
+            classes[by_name[name]] = c
+            changes.append(f"{project.name}: updated impedance netclass {name} for {s.id}")
     tv = pro.setdefault("text_variables", {})
     for stale in ("JLC_STACKUP", "FAB_STACKUP"):      # older tools named the stackup; the board says it now
         tv.pop(stale, None)
