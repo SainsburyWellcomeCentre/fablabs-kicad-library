@@ -189,6 +189,19 @@ NETCLASSES = [  # house defaults, comfortably above JLC's limits (standard prici
      "via_diameter": 0.8, "via_drill": 0.4, "diff_pair_width": 0.2, "diff_pair_gap": 0.2, "diff_pair_via_gap": 0.25},
 ]
 NETCLASS_PATTERNS = [{"netclass": "Power", "pattern": p} for p in ("GND", "GND*", "+*", "VBUS", "VIN*", "VCC*", "VDD*")]
+# Standard schematic bus aliases (KiCad .kicad_pro schematic.bus_aliases).
+BUS_ALIASES = {
+    "CAN": ["CAN_H", "CAN_L"],
+    "I2C": ["SCL", "SDA"],
+    "I2S": ["BCLK", "LRCLK", "DIN", "DOUT"],
+    "JTAG": ["TCK", "TMS", "TDI", "TDO", "NRST"],
+    "RS485": ["A", "B"],
+    "SPI": ["SCK", "MOSI", "MISO", "CS"],
+    "SWD": ["SWCLK", "SWDIO", "NRST"],
+    "UART": ["TX", "RX"],
+    "UART_FC": ["TX", "RX", "RTS", "CTS"],
+    "USB": ["D+", "D-"],
+}
 
 
 def netclass(c: dict) -> dict:
@@ -207,7 +220,7 @@ def netclasses_for(rules: Rules) -> list[dict]:
             c[k] = max(c[k], tw)
         out.append(netclass(c))
     for p in rules.impedance:
-        is_diff = p.kind == "DIFF" and p.diff_pair_gap is not None
+        is_diff = p.kind in ("DIFF", "DIFF_CPWG") and p.diff_pair_gap is not None
         out.append(netclass({
             "name": p.name,
             "priority": 1,
@@ -254,11 +267,13 @@ def project_dict(d: Data, s: Stackup, o: Options, name: str, rules: Rules, drawi
             "netclass_patterns": NETCLASS_PATTERNS,
         },
         "pcbnew": {"page_layout_descr_file": drawing_sheet},
+        "schematic": {
+            "bus_aliases": dict(BUS_ALIASES),
+            **({"page_layout_descr_file": drawing_sheet} if drawing_sheet else {}),
+        },
         "sheets": [],
         "text_variables": text_variables(d),
     }
-    if drawing_sheet:
-        out["schematic"] = {"page_layout_descr_file": drawing_sheet}
     return dict(sorted(out.items()))
 
 
@@ -423,7 +438,7 @@ def info_html(d: Data, s: Stackup, o: Options, rules: Rules) -> str:
             f"      {imp_rows}\n"
             "    </table>\n"
             "    <p>Assign nets manually in Board Setup &rarr; Net Classes. "
-            "For <code>50R_CPWG</code>, clearance is the coplanar gap to adjacent ground pour.</p>"
+            "For <code>*_CPWG</code> presets, clearance is the coplanar gap to adjacent ground pour.</p>"
         )
     laminate = d.material_set(s.layers)
     src = d.sources.get(s.source, {})
@@ -433,6 +448,10 @@ def info_html(d: Data, s: Stackup, o: Options, rules: Rules) -> str:
     summary = (f"{d.name}'s design rules, our netclasses and a jobset for the order files. Starts as {s.id} "
                f"({s.layers} layers, {s.thickness:g} mm, {copper}); for another stackup use "
                f"Board Setup > Import Settings with a board from {boards}/.")
+    alias_rows = "".join(
+        f"<tr><td><code>{{{html.escape(name)}}}</code></td><td><code>{html.escape(' '.join(members))}</code></td></tr>"
+        for name, members in BUS_ALIASES.items()
+    )
     return f"""<html>
   <head>
     <title>{html.escape(template_title(d))}</title>
@@ -455,6 +474,11 @@ def info_html(d: Data, s: Stackup, o: Options, rules: Rules) -> str:
     <p>Laminate {html.escape(laminate)}; finished thickness {board_thickness(d, s):g} mm with solder mask.</p>
     <h3>Design rules</h3>
     <table border="1" cellpadding="3">{rule_rows}</table>{imp_section}
+    <h3>Schematic bus aliases</h3>
+    <table border="1" cellpadding="3">
+      <tr><th>Alias</th><th>Members</th></tr>
+      {alias_rows}
+    </table>
     <p>Order files: open <b>{html.escape(jobset_file_name(d))}</b> in the project and click Generate.</p>
     <p>From <a href="{d.caps['source']}">{html.escape(d.name)}'s capabilities</a> (checked {d.caps['verified_on']})
        and <a href="{d.stack_cfg['source']}">stackups</a>{f' ({html.escape(when)})' if when else ''}.

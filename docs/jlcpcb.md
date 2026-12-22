@@ -18,7 +18,8 @@ We order our boards from JLCPCB, so every board should use one of JLC's stackups
 - **Board stackup**: JLC04161H-7628 (4 layers, 1.6 mm, JLC's default and cheapest), with JLC's thicknesses, glass styles and dielectric constants, so board thickness, KiCad's impedance calculator and the 3D view are right. Every other stackup is one import away: see [Changing the stackup](#changing-the-stackup).
 - **Design rules** (Board Setup → Constraints): minimum track/space, via size and drill, annular ring, hole-to-hole, copper-to-edge, silkscreen text, solder-mask expansion and minimum dam.
 - **Custom rules** (`.kicad_dru`) for JLC limits KiCad has no setting for: see [What the rules check](#what-the-rules-check).
-- **Track and via presets**, and netclasses: `Default` (0.2 mm track and clearance, 0.6 mm via), `Power` (0.5 mm / 0.8 mm, with `GND`, `+…`, `VBUS`, `VIN…`, `VCC…` and `VDD…` nets assigned automatically), and outer-layer controlled-impedance presets for the stackup (`50R_SE`, `50R_CPWG`, `75R_SE`, `85R_Diff`, `90R_USB`, `100R_Diff`, `120R_RS485`; see [Impedance presets and calculator](#impedance-presets-and-calculator)).
+- **Track and via presets**, and netclasses: `Default` (0.2 mm track and clearance, 0.6 mm via), `Power` (0.5 mm / 0.8 mm, with `GND`, `+…`, `VBUS`, `VIN…`, `VCC…` and `VDD…` nets assigned automatically), and outer-layer controlled-impedance presets for the stackup (`50R_SE`, `50R_CPWG`, `75R_SE`, `85R_Diff`, `85R_Diff_CPWG`, `90R_Diff`, `90R_Diff_CPWG`, `100R_Diff`, `100R_Diff_CPWG`, `120R_Diff`, `120R_Diff_CPWG`; see [Impedance presets and calculator](#impedance-presets-and-calculator)).
+- **Schematic bus aliases** for common interfaces: `CAN`, `I2C`, `I2S`, `JTAG`, `RS485`, `SPI`, `SWD`, `UART`, `UART_FC`, and `USB` (see [Schematic bus aliases](#schematic-bus-aliases)).
 - The **order jobset** `jlcpcb-order.kicad_jobset` (see [Ordering](#ordering)). It works for any layer count.
 - The text variable `${FAB}`, which the order step reads.
 - The **drawing sheet** `swc.kicad_wks` for the schematic and the PCB: KiCad's default title block with the [SWC logo](images/SWC_logo.png) above it. The logo is embedded in the file, so the project doesn't depend on the library. `tools/fabstack` writes the sheet from `docs/images/SWC_logo.png`; to change the logo, replace that file and regenerate the template.
@@ -72,7 +73,8 @@ python tools/fabstack apply C:\path\to\myboard.kicad_pro JLC04161H-7628 --write 
 It backs the files up to `myboard-backups\fabstack-<time>\`, then:
 - replaces the board stackup and thickness;
 - sets the DRC limits, and adds JLC's track and via sizes to your presets (your own presets stay);
-- adds missing house/impedance netclasses and updates any existing preset impedance netclasses (`50R_SE`, `90R_USB`, …) to match the new stackup, without moving any of your nets or replacing your own netclasses;
+- adds missing house/impedance netclasses and updates any existing preset impedance netclasses (`50R_SE`, `90R_Diff`, …) to match the new stackup, without moving any of your nets or replacing your own netclasses;
+- adds any missing standard schematic bus aliases (`I2C`, `SPI`, `USB`, `RS485`, …), keeping any aliases you already defined;
 - rewrites the `JLC…` rules in `myboard.kicad_dru`, keeping any rules of your own;
 - adds (or replaces) `jlcpcb-order.kicad_jobset`, and sets `${FAB}`.
 
@@ -143,26 +145,49 @@ Every stackup board (and the template) includes outer-layer (`L1` ref `L2`) cont
 | Netclass | Target | Geometry | Typical use |
 |---|---|---|---|
 | `50R_SE` | 50 Ω single-ended | microstrip | RF, clocks, coax, fast digital |
-| `50R_CPWG` | 50 Ω coplanar waveguide | CPWG (0.20 mm gap) | RF with adjacent GND pour (much narrower than microstrip on 2-layer boards) |
+| `50R_CPWG` | 50 Ω single-ended | CPWG (0.20 mm gap) | RF with adjacent GND pour (much narrower than microstrip on 2-layer boards) |
 | `75R_SE` | 75 Ω single-ended | microstrip | video, analog coax |
-| `85R_Diff` | 85 Ω differential | edge-coupled microstrip | PCIe |
-| `90R_USB` | 90 Ω differential | edge-coupled microstrip | USB 2.0 / 3.x |
-| `100R_Diff` | 100 Ω differential | edge-coupled microstrip | Ethernet, HDMI, LVDS, MIPI, SATA |
-| `120R_RS485` | 120 Ω differential | edge-coupled microstrip | RS-485, CAN bus, DMX |
+| `85R_Diff` | 85 Ω differential | edge-coupled microstrip | e.g. PCIe |
+| `85R_Diff_CPWG` | 85 Ω differential | edge-coupled CPWG (0.20 mm gap) | e.g. PCIe with adjacent GND pour |
+| `90R_Diff` | 90 Ω differential | edge-coupled microstrip | e.g. USB 2.0 / 3.x |
+| `90R_Diff_CPWG` | 90 Ω differential | edge-coupled CPWG (0.20 mm gap) | e.g. USB 2.0 / 3.x with adjacent GND pour |
+| `100R_Diff` | 100 Ω differential | edge-coupled microstrip | e.g. Ethernet, HDMI, LVDS, MIPI, SATA |
+| `100R_Diff_CPWG` | 100 Ω differential | edge-coupled CPWG (0.20 mm gap) | e.g. Ethernet, HDMI, LVDS, MIPI, SATA with adjacent GND pour |
+| `120R_Diff` | 120 Ω differential | edge-coupled microstrip | e.g. RS-485, CAN bus, DMX |
+| `120R_Diff_CPWG` | 120 Ω differential | edge-coupled CPWG (0.20 mm gap) | e.g. RS-485, CAN bus, DMX with adjacent GND pour |
 
-- **Clearance:** non-coplanar presets set netclass clearance to roughly `3 × H` (capped at 1.0 mm, rounded up to 0.05 mm) so nearby pours do not pull the impedance. For `50R_CPWG`, clearance **is** the coplanar gap `D1` to the surrounding GND pour.
-- **Unmanufacturable presets are omitted:** if a target cannot be reached at or above the board's minimum track width (for example `75R_SE` or `120R_RS485` on `JLC04161H-1080`), it is left out of that stackup's netclasses.
+- **Naming:** presets are named by impedance and geometry (not protocol) so the same netclass applies to any interface using that impedance.
+- **Clearance:** non-coplanar presets set netclass clearance to roughly `3 × H` (capped at 1.0 mm, rounded up to 0.05 mm) so nearby pours do not pull the impedance. For `*_CPWG` presets, clearance **is** the coplanar gap `D1` to the surrounding GND pour.
+- **Unmanufacturable presets are omitted:** if a target cannot be reached at or above the board's minimum track width (for example `75R_SE`, `120R_Diff`, or `120R_Diff_CPWG` on `JLC04161H-1080`), it is left out of that stackup's netclasses.
 - **Nets are not auto-assigned:** assign controlled-impedance nets and differential pairs to the matching netclass in *Board Setup → Net Classes*.
 - **Inner layers or custom targets:** run `python tools/fabstack impedance`:
 
 ```powershell
 python tools/fabstack impedance JLC04161H-7628                                           # list presets for L1 ref L2
-python tools/fabstack impedance JLC04161H-3313 --diff 90 --gap 0.15                      # solve a custom gap
+python tools/fabstack impedance JLC04161H-3313 --diff 90 --gap 0.15                      # differential microstrip
+python tools/fabstack impedance JLC04161H-7628 --diff 90 --gap 0.15 --clearance 0.20     # differential CPWG
 python tools/fabstack impedance JLC06161H-3313 --layer 3 --up 2 --down 4 --single 50 --diff 100 --gap 0.15
 python tools/fabstack impedance JLC04161H-7628 --width 0.35 --gap 0.15                   # check Z of an existing trace
 ```
 
 The solver agrees with JLC's live Si9000 calculator to within 0.75% impedance (~0.25% mean, typically 0.001–0.004 mm width difference on 4-layer stackups) — well inside JLC's ±10% controlled-impedance tolerance. Always verify critical boards on JLC's order form and select *Impedance control → specified stackup*.
+
+## Schematic bus aliases
+
+New projects from the template include these KiCad bus aliases under *Schematic Setup → Bus Alias Definitions* (use them on bus labels as `{I2C}`, `PORT1{USB}`, etc.):
+
+| Alias | Members |
+|---|---|
+| `{CAN}` | `CAN_H CAN_L` |
+| `{I2C}` | `SCL SDA` |
+| `{I2S}` | `BCLK LRCLK DIN DOUT` |
+| `{JTAG}` | `TCK TMS TDI TDO NRST` |
+| `{RS485}` | `A B` |
+| `{SPI}` | `SCK MOSI MISO CS` |
+| `{SWD}` | `SWCLK SWDIO NRST` |
+| `{UART}` | `TX RX` |
+| `{UART_FC}` | `TX RX RTS CTS` |
+| `{USB}` | `D+ D-` |
 
 ## What the rules do not cover
 

@@ -161,5 +161,59 @@
   "sheets": [],
   "text_variables": {
     "FAB": "JLCPCB"
+  },
+  "schematic": {
+    "bus_aliases": {
+      "CAN": [
+        "CAN_H",
+        "CAN_L"
+      ],
+      "I2C": [
+        "SCL",
+        "SDA"
+      ],
+      "I2S": [
+        "BCLK",
+        "LRCLK",
+        "DIN",
+        "DOUT"
+      ],
+      "JTAG": [
+        "TCK",
+        "TMS",
+        "TDI",
+        "TDO",
+        "NRST"
+      ],
+      "RS485": [
+        "A",
+        "B"
+      ],
+      "SPI": [
+        "SCK",
+        "MOSI",
+        "MISO",
+        "CS"
+      ],
+      "SWD": [
+        "SWCLK",
+        "SWDIO",
+        "NRST"
+      ],
+      "UART": [
+        "TX",
+        "RX"
+      ],
+      "UART_FC": [
+        "TX",
+        "RX",
+        "RTS",
+        "CTS"
+      ],
+      "USB": [
+        "D+",
+        "D-"
+      ]
+    }
   }
 }

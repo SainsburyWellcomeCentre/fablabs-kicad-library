@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 
 from .data import REPO_ROOT, Data, Options, Stackup, rules_for
-from .generate import (board_path, board_thickness, describe, dru_text, netclasses_for, project_dict,
+from .generate import (BUS_ALIASES, board_path, board_thickness, describe, dru_text, netclasses_for, project_dict,
                        stackup_sexpr, text_variables)
 from .jobset import file_name as jobset_file_name
 from .jobset import jobset_text
@@ -130,6 +130,12 @@ def apply(d: Data, s: Stackup, o: Options, project: Path, write: bool) -> list[s
         elif name in imp_names and classes[by_name[name]] != c:
             classes[by_name[name]] = c
             changes.append(f"{project.name}: updated impedance netclass {name} for {s.id}")
+    aliases = pro.setdefault("schematic", {}).setdefault("bus_aliases", {})
+    added_aliases = [k for k in BUS_ALIASES if k not in aliases]
+    for k in added_aliases:
+        aliases[k] = list(BUS_ALIASES[k])
+    if added_aliases:
+        changes.append(f"{project.name}: added bus aliases {', '.join(added_aliases)}")
     tv = pro.setdefault("text_variables", {})
     for stale in ("JLC_STACKUP", "FAB_STACKUP"):      # older tools named the stackup; the board says it now
         tv.pop(stale, None)

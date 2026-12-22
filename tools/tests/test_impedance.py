@@ -49,6 +49,21 @@ GOLDEN_OUTER = [
     ("2L 1.6 Diff 90",  "JLC-2L-1.6mm-1oz", "DIFF", 90.0,  0.4785, 0.15),
     ("2L 1.6 Diff 100", "JLC-2L-1.6mm-1oz", "DIFF", 100.0, 0.3008, 0.15),
     ("2L 1.6 Diff 120", "JLC-2L-1.6mm-1oz", "DIFF", 120.0, 0.1310, 0.15),
+    ("7628 DCPWG 85",   "JLC04161H-7628",   "DIFF_CPWG", 85.0,  0.2603, 0.15),
+    ("7628 DCPWG 90",   "JLC04161H-7628",   "DIFF_CPWG", 90.0,  0.2232, 0.15),
+    ("7628 DCPWG 100",  "JLC04161H-7628",   "DIFF_CPWG", 100.0, 0.1635, 0.15),
+    ("7628 DCPWG 120",  "JLC04161H-7628",   "DIFF_CPWG", 120.0, 0.1155, 0.20),
+    ("2116 DCPWG 90",   "JLC04161H-2116",   "DIFF_CPWG", 90.0,  0.1567, 0.15),
+    ("2116 DCPWG 100",  "JLC04161H-2116",   "DIFF_CPWG", 100.0, 0.1191, 0.15),
+    ("3313 DCPWG 90",   "JLC04161H-3313",   "DIFF_CPWG", 90.0,  0.1390, 0.15),
+    ("3313 DCPWG 100",  "JLC04161H-3313",   "DIFF_CPWG", 100.0, 0.1062, 0.15),
+    ("1080 DCPWG 90",   "JLC04161H-1080",   "DIFF_CPWG", 90.0,  0.1137, 0.15),
+    ("2oz 7628 DCPWG 90",  "JLC04162H-7628", "DIFF_CPWG", 90.0, 0.2227, 0.20),
+    ("2oz 7628 DCPWG 100", "JLC04162H-7628", "DIFF_CPWG", 100.0, 0.1619, 0.20),
+    ("2L 1.6 DCPWG 85",  "JLC-2L-1.6mm-1oz", "DIFF_CPWG", 85.0,  0.3842, 0.15),
+    ("2L 1.6 DCPWG 90",  "JLC-2L-1.6mm-1oz", "DIFF_CPWG", 90.0,  0.3082, 0.15),
+    ("2L 1.6 DCPWG 100", "JLC-2L-1.6mm-1oz", "DIFF_CPWG", 100.0, 0.2038, 0.15),
+    ("2L 1.6 DCPWG 120", "JLC-2L-1.6mm-1oz", "DIFF_CPWG", 120.0, 0.0954, 0.15),
 ]
 
 
@@ -63,6 +78,10 @@ class TestJlcpcbParity(unittest.TestCase):
                 elif kind == "CPWG":
                     fn = lambda w: impedance.cpwg_coated_z0(
                         g.h1, g.er1, w, w - g.etch_delta, gap, g.t1, g.c1, g.c2, g.c_er, g1=20.0 * MIL)
+                elif kind == "DIFF_CPWG":
+                    fn = lambda w: impedance.diff_cpwg_coated_zdiff(
+                        g.h1, g.er1, w, w - g.etch_delta, gap, 0.20, g.t1, g.c1, g.c2, g.c3, g.c_er,
+                        g1=4.0 * g.h1)
                 else:
                     fn = lambda w: impedance.diff_coated_microstrip_zdiff(
                         g.h1, g.er1, w, w - g.etch_delta, gap, g.t1, g.c1, g.c2, g.c3, g.c_er)
@@ -103,20 +122,41 @@ class TestImpedancePresets(unittest.TestCase):
         s = D.stackups["JLC04161H-7628"]
         rules = data.rules_for(D, s, data.Options())
         names = [p.name for p in rules.impedance]
-        self.assertEqual(names, ["50R_SE", "50R_CPWG", "75R_SE", "85R_Diff", "90R_USB", "100R_Diff", "120R_RS485"])
+        self.assertEqual(names, [
+            "50R_SE", "50R_CPWG", "75R_SE",
+            "85R_Diff", "85R_Diff_CPWG",
+            "90R_Diff", "90R_Diff_CPWG",
+            "100R_Diff", "100R_Diff_CPWG",
+            "120R_Diff", "120R_Diff_CPWG",
+        ])
         tw = rules.board["min_track_width"]
         for p in rules.impedance:
             self.assertGreaterEqual(p.track_width, tw)
             self.assertGreaterEqual(p.clearance, tw)
             self.assertLess(abs(p.achieved_ohms - p.target_ohms) / p.target_ohms, 0.02)
+            if p.kind == "DIFF_CPWG":
+                self.assertEqual(p.clearance, 0.20)
+                self.assertIsNotNone(p.diff_pair_gap)
 
     def test_unmanufacturable_presets_are_omitted(self):
         s = D.stackups["JLC04161H-1080"]
         names = {p.name for p in data.rules_for(D, s, data.Options()).impedance}
         self.assertIn("50R_SE", names)
-        self.assertIn("90R_USB", names)
+        self.assertIn("90R_Diff", names)
+        self.assertIn("90R_Diff_CPWG", names)
         self.assertNotIn("75R_SE", names)
-        self.assertNotIn("120R_RS485", names)
+        self.assertNotIn("120R_Diff", names)
+        self.assertNotIn("120R_Diff_CPWG", names)
+
+    def test_diff_cpwg_is_narrower_than_diff_microstrip(self):
+        presets = {p.name: p for p in data.rules_for(D, D.stackups["JLC04161H-7628"], data.Options()).impedance}
+        self.assertLess(presets["90R_Diff_CPWG"].track_width, presets["90R_Diff"].track_width)
+        self.assertEqual(presets["90R_Diff_CPWG"].clearance, 0.20)
+
+    def test_no_protocol_names_in_presets(self):
+        for p in data.rules_for(D, D.stackups["JLC04161H-7628"], data.Options()).impedance:
+            for proto in ("USB", "RS485", "CAN", "PCIE", "ETH", "HDMI", "LVDS"):
+                self.assertNotIn(proto, p.name.upper())
 
     def test_two_layer_cpwg_is_much_narrower_than_microstrip(self):
         presets = {p.name: p for p in data.rules_for(D, D.stackups["JLC-2L-1.6mm-1oz"], data.Options()).impedance}
@@ -134,13 +174,34 @@ class TestImpedancePresets(unittest.TestCase):
             pro_path.write_text(json.dumps(pro), encoding="utf-8")
 
             apply.apply(D, D.stackups["JLC04161H-3313"], data.Options(), pro_path, write=True)
-            after = json.loads(pro_path.read_text(encoding="utf-8"))["net_settings"]
+            after_pro = json.loads(pro_path.read_text(encoding="utf-8"))
+            after = after_pro["net_settings"]
             by_name = {c["name"]: c for c in after["classes"]}
             self.assertIn("MyCustom", by_name)
             self.assertEqual(by_name["MyCustom"]["track_width"], 0.33)
             self.assertEqual(after["netclass_patterns"], [])
-            # 50R_SE narrowed from 7628 (~0.352 mm) to 3313 (~0.158 mm); 75R_SE left untouched or kept
+            # 50R_SE narrowed from 7628 (~0.352 mm) to 3313 (~0.158 mm)
             self.assertAlmostEqual(by_name["50R_SE"]["track_width"], 0.158, places=2)
+            # bus aliases present
+            aliases = after_pro["schematic"]["bus_aliases"]
+            for bus in ("I2C", "SPI", "USB", "RS485"):
+                self.assertIn(bus, aliases)
+
+    def test_apply_preserves_user_bus_aliases(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = generate.write_template(D, D.stackups["JLC04161H-7628"], data.Options(), Path(tmp), name="p")
+            pro_path = folder / "p.kicad_pro"
+            pro = json.loads(pro_path.read_text(encoding="utf-8"))
+            pro["schematic"]["bus_aliases"] = {"I2C": ["SCL_CUSTOM", "SDA_CUSTOM"], "MYBUS": ["X", "Y"]}
+            pro_path.write_text(json.dumps(pro), encoding="utf-8")
+
+            apply.apply(D, D.stackups["JLC04161H-7628"], data.Options(), pro_path, write=True)
+            aliases = json.loads(pro_path.read_text(encoding="utf-8"))["schematic"]["bus_aliases"]
+            self.assertEqual(aliases["I2C"], ["SCL_CUSTOM", "SDA_CUSTOM"])
+            self.assertEqual(aliases["MYBUS"], ["X", "Y"])
+            self.assertIn("SPI", aliases)
+            self.assertIn("USB", aliases)
+            self.assertIn("RS485", aliases)
 
 
 if __name__ == "__main__":

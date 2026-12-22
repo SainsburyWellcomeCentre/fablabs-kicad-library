@@ -196,6 +196,25 @@
       },
       {
         "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.15,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.4,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "85R_Diff_CPWG",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.4,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
         "clearance": 1.0,
         "diff_pair_gap": 0.15,
         "diff_pair_via_gap": 0.25,
@@ -203,11 +222,30 @@
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "name": "90R_USB",
+        "name": "90R_Diff",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 1,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.455,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.15,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.323,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "90R_Diff_CPWG",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.323,
         "tuning_profile": "",
         "via_diameter": 0.6,
         "via_drill": 0.3,
@@ -234,6 +272,25 @@
       },
       {
         "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.15,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.216,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "100R_Diff_CPWG",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.216,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
         "clearance": 1.0,
         "diff_pair_gap": 0.15,
         "diff_pair_via_gap": 0.25,
@@ -241,11 +298,30 @@
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "name": "120R_RS485",
+        "name": "120R_Diff",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 1,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.136,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.15,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "120R_Diff_CPWG",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.15,
         "tuning_profile": "",
         "via_diameter": 0.6,
         "via_drill": 0.3,
@@ -294,5 +370,59 @@
   "sheets": [],
   "text_variables": {
     "FAB": "JLCPCB"
+  },
+  "schematic": {
+    "bus_aliases": {
+      "CAN": [
+        "CAN_H",
+        "CAN_L"
+      ],
+      "I2C": [
+        "SCL",
+        "SDA"
+      ],
+      "I2S": [
+        "BCLK",
+        "LRCLK",
+        "DIN",
+        "DOUT"
+      ],
+      "JTAG": [
+        "TCK",
+        "TMS",
+        "TDI",
+        "TDO",
+        "NRST"
+      ],
+      "RS485": [
+        "A",
+        "B"
+      ],
+      "SPI": [
+        "SCK",
+        "MOSI",
+        "MISO",
+        "CS"
+      ],
+      "SWD": [
+        "SWCLK",
+        "SWDIO",
+        "NRST"
+      ],
+      "UART": [
+        "TX",
+        "RX"
+      ],
+      "UART_FC": [
+        "TX",
+        "RX",
+        "RTS",
+        "CTS"
+      ],
+      "USB": [
+        "D+",
+        "D-"
+      ]
+    }
   }
 }

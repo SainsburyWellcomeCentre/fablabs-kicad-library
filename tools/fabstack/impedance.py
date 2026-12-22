@@ -4,11 +4,12 @@ Models the same Polar Si9000 cross-sections used by JLCPCB's impedance calculato
 (trapezoidal etched copper + conformal solder mask on outer layers, offset
 stripline on inner layers) with zero third-party dependencies:
 
-  - ``CoatedMicrostrip1B``                    (single-ended outer microstrip)
-  - ``DiffEdgeCoupledCoatedMicrostrip1B``     (differential outer microstrip)
-  - ``CoatedCoplanarWaveguideWithLowerGnd1B`` (single-ended outer CPWG)
-  - ``OffsetStripline1B1A``                   (single-ended inner stripline)
-  - ``DiffOffsetStripline1B1A``               (differential inner stripline)
+  - ``CoatedMicrostrip1B``                        (single-ended outer microstrip)
+  - ``DiffEdgeCoupledCoatedMicrostrip1B``         (differential outer microstrip)
+  - ``CoatedCoplanarWaveguideWithLowerGnd1B``     (single-ended outer CPWG)
+  - ``DiffCoatedCoplanarWaveguideWithLowerGnd1B`` (differential outer CPWG)
+  - ``OffsetStripline1B1A``                       (single-ended inner stripline)
+  - ``DiffOffsetStripline1B1A``                   (differential inner stripline)
 
 All dimensions are passed in consistent length units (mm in ``fabstack``).
 Benchmarked against JLCPCB's live Si9000 solver within < 0.75% impedance
@@ -64,16 +65,18 @@ class StriplineGeometry:
 class ImpedancePreset:
     """One calculated impedance-controlled KiCad netclass preset."""
     name: str
-    kind: str                   # "SE" | "CPWG" | "DIFF"
+    kind: str                   # "SE" | "CPWG" | "DIFF" | "DIFF_CPWG"
     target_ohms: float
     track_width: float          # mm (rounded to 0.001 mm)
-    clearance: float            # mm (for CPWG, this is the coplanar gap D1)
-    diff_pair_gap: float | None # mm (for DIFF, edge-to-edge gap S1)
+    clearance: float            # mm (for CPWG / DIFF_CPWG, this is the coplanar gap D1)
+    diff_pair_gap: float | None # mm (for DIFF / DIFF_CPWG, edge-to-edge gap S1)
     diff_pair_via_gap: float    # mm
     achieved_ohms: float        # impedance at the rounded track_width / gap
     description: str = ""
 
     def format_geometry(self) -> str:
+        if self.kind == "DIFF_CPWG" and self.diff_pair_gap is not None:
+            return f"W={self.track_width:.3f} mm, S={self.diff_pair_gap:.2f} mm, gap={self.clearance:.2f} mm"
         if self.kind == "DIFF" and self.diff_pair_gap is not None:
             return f"W={self.track_width:.3f} mm, S={self.diff_pair_gap:.2f} mm, cl={self.clearance:.2f} mm"
         if self.kind == "CPWG":
@@ -332,6 +335,78 @@ def coated_microstrip_z0(h1: float, er1: float, w1: float, w2: float, t1: float,
     return ETA0 / math.sqrt(_solve_microstrip(segs_er, "even") * _solve_microstrip(segs_air, "even"))
 
 
+def diff_cpwg_coated_zdiff(h1: float, er1: float, w1: float, w2: float, s1: float, d1: float,
+                           t1: float, c1: float, c2: float, c3: float, c_er: float,
+                           g1: float | None = None) -> float:
+    """Edge-coupled differential grounded coplanar waveguide with solder mask
+    (Polar Si9000 DiffCoatedCoplanarWaveguideWithLowerGnd1B)."""
+    d = 0.5 * (w1 - w2)
+    x_ib = 0.5 * s1
+    x_ob = x_ib + w1
+    x_it = x_ib + d
+    x_ot = x_ob - d
+    x_gb = x_ob + d1
+    x_gt = x_gb + d
+    g_width = max(g1 if g1 is not None else 4.0 * h1, 4.0 * h1, 0.5)
+    x_ge = x_gb + g_width
+    x_max = x_ge + max(3.0 * h1, 0.5)
+    segs_er, segs_air = [], []
+
+    def add_cond(pts, v: float, er: float) -> None:
+        for x1, y1, x2, y2 in pts:
+            segs_er.append((x1, y1, x2, y2, "cond", v, er))
+            segs_air.append((x1, y1, x2, y2, "cond", v, 1.0))
+
+    add_cond(_subdivide_ends(x_ib, h1, x_ob, h1, 6, 1.3), 1.0, er1)
+    add_cond(_subdivide_ends(x_ob, h1, x_ot, h1 + t1, 5, 1.3), 1.0, c_er)
+    add_cond(_subdivide_ends(x_ot, h1 + t1, x_it, h1 + t1, 6, 1.3), 1.0, c_er)
+    add_cond(_subdivide_ends(x_it, h1 + t1, x_ib, h1, 5, 1.3), 1.0, c_er)
+
+    add_cond(_subdivide(x_gb, h1, x_ge, h1, 8, 1.4), 0.0, er1)
+    add_cond(_subdivide_ends(x_gb, h1, x_gt, h1 + t1, 4, 1.3), 0.0, c_er)
+    add_cond(_subdivide(x_gt, h1 + t1, x_ge, h1 + t1, 8, 1.4), 0.0, c_er)
+    add_cond(_subdivide(x_ge, h1, x_ge, h1 + t1, 2, 1.0), 0.0, c_er)
+
+    for x1, y1, x2, y2 in _subdivide(0.0, h1, x_ib, h1, 4, 1.0 / 1.3):
+        segs_er.append((x1, y1, x2, y2, "diel", er1, c_er))
+    for x1, y1, x2, y2 in _subdivide_ends(x_ob, h1, x_gb, h1, 8, 1.3):
+        segs_er.append((x1, y1, x2, y2, "diel", er1, c_er))
+    for x1, y1, x2, y2 in _subdivide(x_ge, h1, x_max, h1, 5, 1.4):
+        segs_er.append((x1, y1, x2, y2, "diel", er1, c_er))
+
+    y_top, y_mid, y_sub = h1 + t1 + c2, h1 + c3, h1 + c1
+    dx_c = c2 * 0.85
+    if x_ib > c1 + 1e-6:
+        for x1, y1, x2, y2 in _subdivide(0.0, y_mid, x_ib - c1, y_mid, 2, 1.0):
+            segs_er.append((x1, y1, x2, y2, "diel", c_er, 1.0))
+    x_in0 = max(0.0, x_ib - c1)
+    x_in1 = max(x_in0 + 1e-5, x_it - dx_c)
+    for x1, y1, x2, y2 in _subdivide(x_in0, y_mid, x_in1, y_top, 2, 1.0):
+        segs_er.append((x1, y1, x2, y2, "diel", c_er, 1.0))
+    x_out1 = x_ot + dx_c
+    for x1, y1, x2, y2 in _subdivide(x_in1, y_top, x_out1, y_top, 4, 1.0):
+        segs_er.append((x1, y1, x2, y2, "diel", c_er, 1.0))
+
+    if y_top > y_sub + 1e-6 and d1 > 2.0 * c2:
+        x1b = min(x_ob + c1, 0.5 * (x_ob + x_gb))
+        x2b = max(x_gb - c1, 0.5 * (x_ob + x_gb))
+        x2s = x_gt - dx_c
+        for x1, y1, x2, y2 in _subdivide(x_out1, y_top, x1b, y_sub, 3, 1.0):
+            segs_er.append((x1, y1, x2, y2, "diel", c_er, 1.0))
+        if x2b > x1b + 1e-6:
+            for x1, y1, x2, y2 in _subdivide(x1b, y_sub, x2b, y_sub, 3, 1.0):
+                segs_er.append((x1, y1, x2, y2, "diel", c_er, 1.0))
+        for x1, y1, x2, y2 in _subdivide(x2b, y_sub, x2s, y_top, 3, 1.0):
+            segs_er.append((x1, y1, x2, y2, "diel", c_er, 1.0))
+        for x1, y1, x2, y2 in _subdivide(x2s, y_top, x_max, y_top, 9, 1.35):
+            segs_er.append((x1, y1, x2, y2, "diel", c_er, 1.0))
+    else:
+        for x1, y1, x2, y2 in _subdivide(x_out1, y_top, x_max, y_top, 14, 1.3):
+            segs_er.append((x1, y1, x2, y2, "diel", c_er, 1.0))
+
+    return 2.0 * ETA0 / math.sqrt(_solve_microstrip(segs_er, "odd") * _solve_microstrip(segs_air, "odd"))
+
+
 def diff_coated_microstrip_zdiff(h1: float, er1: float, w1: float, w2: float, s1: float,
                                  t1: float, c1: float, c2: float, c3: float, c_er: float) -> float:
     """Edge-coupled differential coated microstrip (Polar Si9000 DiffEdgeCoupledCoatedMicrostrip1B)."""
@@ -432,6 +507,78 @@ def cpwg_coated_z0(h1: float, er1: float, w1: float, w2: float, d1: float,
             segs_er.append((x1, y1, x2, y2, "diel", c_er, 1.0))
 
     return ETA0 / math.sqrt(_solve_microstrip(segs_er, "even") * _solve_microstrip(segs_air, "even"))
+
+
+def diff_cpwg_coated_zdiff(h1: float, er1: float, w1: float, w2: float, s1: float, d1: float,
+                           t1: float, c1: float, c2: float, c3: float, c_er: float,
+                           g1: float | None = None) -> float:
+    """Edge-coupled differential grounded coplanar waveguide with solder mask
+    (Polar Si9000 DiffCoatedCoplanarWaveguideWithLowerGnd1B)."""
+    d = 0.5 * (w1 - w2)
+    x_ib = 0.5 * s1
+    x_ob = x_ib + w1
+    x_it = x_ib + d
+    x_ot = x_ob - d
+    x_gb = x_ob + d1
+    x_gt = x_gb + d
+    g_width = max(g1 if g1 is not None else 4.0 * h1, 4.0 * h1, 0.5)
+    x_ge = x_gb + g_width
+    x_max = x_ge + max(3.0 * h1, 0.5)
+    segs_er, segs_air = [], []
+
+    def add_cond(pts, v: float, er: float) -> None:
+        for x1, y1, x2, y2 in pts:
+            segs_er.append((x1, y1, x2, y2, "cond", v, er))
+            segs_air.append((x1, y1, x2, y2, "cond", v, 1.0))
+
+    add_cond(_subdivide_ends(x_ib, h1, x_ob, h1, 6, 1.3), 1.0, er1)
+    add_cond(_subdivide_ends(x_ob, h1, x_ot, h1 + t1, 5, 1.3), 1.0, c_er)
+    add_cond(_subdivide_ends(x_ot, h1 + t1, x_it, h1 + t1, 6, 1.3), 1.0, c_er)
+    add_cond(_subdivide_ends(x_it, h1 + t1, x_ib, h1, 5, 1.3), 1.0, c_er)
+
+    add_cond(_subdivide(x_gb, h1, x_ge, h1, 8, 1.4), 0.0, er1)
+    add_cond(_subdivide_ends(x_gb, h1, x_gt, h1 + t1, 4, 1.3), 0.0, c_er)
+    add_cond(_subdivide(x_gt, h1 + t1, x_ge, h1 + t1, 8, 1.4), 0.0, c_er)
+    add_cond(_subdivide(x_ge, h1, x_ge, h1 + t1, 2, 1.0), 0.0, c_er)
+
+    for x1, y1, x2, y2 in _subdivide(0.0, h1, x_ib, h1, 4, 1.0 / 1.3):
+        segs_er.append((x1, y1, x2, y2, "diel", er1, c_er))
+    for x1, y1, x2, y2 in _subdivide_ends(x_ob, h1, x_gb, h1, 8, 1.3):
+        segs_er.append((x1, y1, x2, y2, "diel", er1, c_er))
+    for x1, y1, x2, y2 in _subdivide(x_ge, h1, x_max, h1, 5, 1.4):
+        segs_er.append((x1, y1, x2, y2, "diel", er1, c_er))
+
+    y_top, y_mid, y_sub = h1 + t1 + c2, h1 + c3, h1 + c1
+    dx_c = c2 * 0.85
+    if x_ib > c1 + 1e-6:
+        for x1, y1, x2, y2 in _subdivide(0.0, y_mid, x_ib - c1, y_mid, 2, 1.0):
+            segs_er.append((x1, y1, x2, y2, "diel", c_er, 1.0))
+    x_in0 = max(0.0, x_ib - c1)
+    x_in1 = max(x_in0 + 1e-5, x_it - dx_c)
+    for x1, y1, x2, y2 in _subdivide(x_in0, y_mid, x_in1, y_top, 2, 1.0):
+        segs_er.append((x1, y1, x2, y2, "diel", c_er, 1.0))
+    x_out1 = x_ot + dx_c
+    for x1, y1, x2, y2 in _subdivide(x_in1, y_top, x_out1, y_top, 4, 1.0):
+        segs_er.append((x1, y1, x2, y2, "diel", c_er, 1.0))
+
+    if y_top > y_sub + 1e-6 and d1 > 2.0 * c2:
+        x1b = min(x_ob + c1, 0.5 * (x_ob + x_gb))
+        x2b = max(x_gb - c1, 0.5 * (x_ob + x_gb))
+        x2s = x_gt - dx_c
+        for x1, y1, x2, y2 in _subdivide(x_out1, y_top, x1b, y_sub, 3, 1.0):
+            segs_er.append((x1, y1, x2, y2, "diel", c_er, 1.0))
+        if x2b > x1b + 1e-6:
+            for x1, y1, x2, y2 in _subdivide(x1b, y_sub, x2b, y_sub, 3, 1.0):
+                segs_er.append((x1, y1, x2, y2, "diel", c_er, 1.0))
+        for x1, y1, x2, y2 in _subdivide(x2b, y_sub, x2s, y_top, 3, 1.0):
+            segs_er.append((x1, y1, x2, y2, "diel", c_er, 1.0))
+        for x1, y1, x2, y2 in _subdivide(x2s, y_top, x_max, y_top, 9, 1.35):
+            segs_er.append((x1, y1, x2, y2, "diel", c_er, 1.0))
+    else:
+        for x1, y1, x2, y2 in _subdivide(x_out1, y_top, x_max, y_top, 14, 1.3):
+            segs_er.append((x1, y1, x2, y2, "diel", c_er, 1.0))
+
+    return 2.0 * ETA0 / math.sqrt(_solve_microstrip(segs_er, "odd") * _solve_microstrip(segs_air, "odd"))
 
 
 def offset_stripline_z0(h1: float, er1: float, h2: float, er2: float,
@@ -631,21 +778,26 @@ def presets_for(d: Data, s: Stackup, min_track_width: float) -> list[ImpedancePr
             if w is not None and round(w, 3) >= tw:
                 wr = round(w, 3)
                 out.append(ImpedancePreset(name, kind, ohms, wr, cl_cpwg, None, 0.25, round(fn(wr), 2), desc))
-        elif kind == "DIFF":
+        elif kind in ("DIFF", "DIFF_CPWG"):
             chosen: ImpedancePreset | None = None
             fallback: ImpedancePreset | None = None
+            cl = cl_cpwg if kind == "DIFF_CPWG" else cl_ms
             for gap in s_candidates:
-                fn = lambda x, s1=gap: diff_coated_microstrip_zdiff(
-                    g.h1, g.er1, x, x - g.etch_delta, s1, g.t1, g.c1, g.c2, g.c3, g.c_er)
+                if kind == "DIFF_CPWG":
+                    fn = lambda x, s1=gap: diff_cpwg_coated_zdiff(
+                        g.h1, g.er1, x, x - g.etch_delta, s1, cl_cpwg, g.t1, g.c1, g.c2, g.c3, g.c_er)
+                else:
+                    fn = lambda x, s1=gap: diff_coated_microstrip_zdiff(
+                        g.h1, g.er1, x, x - g.etch_delta, s1, g.t1, g.c1, g.c2, g.c3, g.c_er)
                 w = solve_width(fn, ohms, w_lo, w_hi)
                 if w is None:
                     continue
                 wr = round(w, 3)
                 if wr >= w_comfy:
-                    chosen = ImpedancePreset(name, kind, ohms, wr, cl_ms, gap, 0.25, round(fn(wr), 2), desc)
+                    chosen = ImpedancePreset(name, kind, ohms, wr, cl, gap, 0.25, round(fn(wr), 2), desc)
                     break
                 if wr >= tw and fallback is None:
-                    fallback = ImpedancePreset(name, kind, ohms, wr, cl_ms, gap, 0.25, round(fn(wr), 2), desc)
+                    fallback = ImpedancePreset(name, kind, ohms, wr, cl, gap, 0.25, round(fn(wr), 2), desc)
             if chosen or fallback:
                 out.append(chosen or fallback)
         else:

@@ -100,47 +100,74 @@ trace_thickness = 0.0635             # 2.5 mil
 etch_delta = 0.03048                 # 1.2 mil
 
 # Standard outer-layer (L1 ref L2) impedance netclass presets.
-# kind: "SE" (single-ended microstrip), "CPWG" (single-ended grounded coplanar waveguide),
-#       "DIFF" (edge-coupled differential microstrip).
+# kind: "SE"        (single-ended microstrip),
+#       "CPWG"      (single-ended grounded coplanar waveguide),
+#       "DIFF"      (edge-coupled differential microstrip),
+#       "DIFF_CPWG" (edge-coupled differential grounded coplanar waveguide).
+# Presets are named by impedance and geometry (not protocol).
 # Presets whose trace width falls below the board's min_track_width are omitted from that stackup.
 [[impedance.preset]]
 name = "50R_SE"
 kind = "SE"
 ohms = 50
-description = "50 ohm single-ended (RF, clocks, coax)"
+description = "50 ohm single-ended microstrip (RF, clocks, coax)"
 
 [[impedance.preset]]
 name = "50R_CPWG"
 kind = "CPWG"
 ohms = 50
-description = "50 ohm coplanar waveguide (RF with adjacent GND pour)"
+description = "50 ohm single-ended coplanar waveguide (RF with adjacent GND pour)"
 
 [[impedance.preset]]
 name = "75R_SE"
 kind = "SE"
 ohms = 75
-description = "75 ohm single-ended (video, analog coax)"
+description = "75 ohm single-ended microstrip (video, analog coax)"
 
 [[impedance.preset]]
 name = "85R_Diff"
 kind = "DIFF"
 ohms = 85
-description = "85 ohm differential pair (PCIe)"
+description = "85 ohm differential microstrip (e.g. PCIe)"
 
 [[impedance.preset]]
-name = "90R_USB"
+name = "85R_Diff_CPWG"
+kind = "DIFF_CPWG"
+ohms = 85
+description = "85 ohm differential coplanar waveguide (e.g. PCIe)"
+
+[[impedance.preset]]
+name = "90R_Diff"
 kind = "DIFF"
 ohms = 90
-description = "90 ohm differential pair (USB 2.0 / 3.x)"
+description = "90 ohm differential microstrip (e.g. USB 2.0 / 3.x)"
+
+[[impedance.preset]]
+name = "90R_Diff_CPWG"
+kind = "DIFF_CPWG"
+ohms = 90
+description = "90 ohm differential coplanar waveguide (e.g. USB 2.0 / 3.x)"
 
 [[impedance.preset]]
 name = "100R_Diff"
 kind = "DIFF"
 ohms = 100
-description = "100 ohm differential pair (Ethernet, HDMI, LVDS, MIPI, SATA)"
+description = "100 ohm differential microstrip (e.g. Ethernet, HDMI, LVDS, MIPI, SATA)"
 
 [[impedance.preset]]
-name = "120R_RS485"
+name = "100R_Diff_CPWG"
+kind = "DIFF_CPWG"
+ohms = 100
+description = "100 ohm differential coplanar waveguide (e.g. Ethernet, HDMI, LVDS, MIPI, SATA)"
+
+[[impedance.preset]]
+name = "120R_Diff"
 kind = "DIFF"
 ohms = 120
-description = "120 ohm differential pair (RS-485, CAN, DMX)"
+description = "120 ohm differential microstrip (e.g. RS-485, CAN, DMX)"
+
+[[impedance.preset]]
+name = "120R_Diff_CPWG"
+kind = "DIFF_CPWG"
+ohms = 120
+description = "120 ohm differential coplanar waveguide (e.g. RS-485, CAN, DMX)"

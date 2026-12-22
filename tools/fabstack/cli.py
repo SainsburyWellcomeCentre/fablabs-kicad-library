@@ -68,7 +68,7 @@ def cmd_show(args) -> int:
     if r.impedance:
         print("\n  Impedance netclasses (L1 ref L2):")
         for p in r.impedance:
-            print(f"    {p.name:12} {p.target_ohms:5.0f} ohm {p.kind:4}  {p.format_geometry():36}  (Z={p.achieved_ohms:.1f} ohm)")
+            print(f"    {p.name:15} {p.target_ohms:5.0f} ohm {p.kind:9}  {p.format_geometry():38}  (Z={p.achieved_ohms:.1f} ohm)")
     print("\n  Custom rules (.kicad_dru):")
     for x in r.dru:
         lim = " ".join(f"{k} {v:g} mm" for k, v in (("min", x.min), ("max", x.max)) if v is not None)
@@ -330,6 +330,12 @@ def cmd_impedance(args) -> int:
                     z_df = imp.diff_coated_microstrip_zdiff(
                         g.h1, g.er1, w, w - g.etch_delta, args.gap, g.t1, g.c1, g.c2, g.c3, g.c_er)
                     print(f"  Differential microstrip (W={w:.3f} mm, S={args.gap:.3f} mm): {z_df:.2f} ohm")
+                    if args.clearance is not None:
+                        z_dc = imp.diff_cpwg_coated_zdiff(
+                            g.h1, g.er1, w, w - g.etch_delta, args.gap, args.clearance,
+                            g.t1, g.c1, g.c2, g.c3, g.c_er)
+                        print(f"  Differential CPWG (W={w:.3f} mm, S={args.gap:.3f} mm, "
+                              f"gap={args.clearance:.3f} mm): {z_dc:.2f} ohm")
             else:
                 z_se = imp.offset_stripline_z0(g.h1, g.er1, g.h2, g.er2, w, w - g.etch_delta, g.t1)
                 print(f"  Single-ended stripline (W={w:.3f} mm): {z_se:.2f} ohm")
@@ -355,21 +361,28 @@ def cmd_impedance(args) -> int:
                   + (f"W={w:.3f} mm (Z={fn(round(w, 3)):.2f} ohm)" if w else "out of range"))
         if args.diff is not None:
             gap = args.gap if args.gap is not None else max(0.15, tw)
-            fn = ((lambda x: imp.diff_coated_microstrip_zdiff(
-                      g.h1, g.er1, x, x - g.etch_delta, gap, g.t1, g.c1, g.c2, g.c3, g.c_er))
-                  if outer else
-                  (lambda x: imp.diff_offset_stripline_zdiff(
-                      g.h1, g.er1, g.h2, g.er2, x, x - g.etch_delta, gap, g.t1)))
-            w = imp.solve_width(fn, args.diff, w_lo, w_hi)
-            print(f"  DIFF {args.diff:g} ohm (S={gap:.2f} mm): "
-                  + (f"W={w:.3f} mm (Z={fn(round(w, 3)):.2f} ohm)" if w else "out of range"))
+            if outer and args.clearance is not None:
+                fn = lambda x: imp.diff_cpwg_coated_zdiff(
+                    g.h1, g.er1, x, x - g.etch_delta, gap, args.clearance, g.t1, g.c1, g.c2, g.c3, g.c_er)
+                w = imp.solve_width(fn, args.diff, w_lo, w_hi)
+                print(f"  DIFF CPWG {args.diff:g} ohm (S={gap:.2f} mm, gap={args.clearance:.2f} mm): "
+                      + (f"W={w:.3f} mm (Z={fn(round(w, 3)):.2f} ohm)" if w else "out of range"))
+            else:
+                fn = ((lambda x: imp.diff_coated_microstrip_zdiff(
+                          g.h1, g.er1, x, x - g.etch_delta, gap, g.t1, g.c1, g.c2, g.c3, g.c_er))
+                      if outer else
+                      (lambda x: imp.diff_offset_stripline_zdiff(
+                          g.h1, g.er1, g.h2, g.er2, x, x - g.etch_delta, gap, g.t1)))
+                w = imp.solve_width(fn, args.diff, w_lo, w_hi)
+                print(f"  DIFF {args.diff:g} ohm (S={gap:.2f} mm): "
+                      + (f"W={w:.3f} mm (Z={fn(round(w, 3)):.2f} ohm)" if w else "out of range"))
         return 0
 
     if outer and layer == 1:
         presets = imp.presets_for(d, s, tw)
         print(f"\n  Standard presets (min track width {tw} mm):")
         for p in presets:
-            print(f"    {p.name:12} {p.target_ohms:5.0f} ohm {p.kind:4}  {p.format_geometry():36}  (Z={p.achieved_ohms:.1f} ohm)")
+            print(f"    {p.name:15} {p.target_ohms:5.0f} ohm {p.kind:9}  {p.format_geometry():38}  (Z={p.achieved_ohms:.1f} ohm)")
     else:
         print("\n  Pass --single Z, --diff Z [--gap MM], --cpwg Z [--clearance MM], or --width MM to calculate.")
     return 0
